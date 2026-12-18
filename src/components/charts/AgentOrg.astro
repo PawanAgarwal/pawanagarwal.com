@@ -1,0 +1,167 @@
+---
+// Org chart of the agent team: the PM in the middle dispatching to four
+// workers, the retro agent feeding lessons back, and the ops copilot above.
+// Pulses travel along the links to show work flowing.
+const workers = [
+  { name: 'Bolt', role: 'Backend', emoji: '🧱', a: 200 },
+  { name: 'Delta', role: 'Data', emoji: '📊', a: 245 },
+  { name: 'Forge', role: 'Infra', emoji: '🛡️', a: 295 },
+  { name: 'Probe', role: 'QA', emoji: '🔍', a: 340 },
+];
+const R = 36; // % radius
+const pos = (deg: number) => ({
+  x: 50 + R * Math.cos((deg * Math.PI) / 180) * 1.15,
+  y: 50 - R * Math.sin((deg * Math.PI) / 180),
+});
+const placed = workers.map((w) => ({ ...w, ...pos(w.a) }));
+const retro = pos(135);
+const main = { x: 50, y: 8 };
+---
+
+<figure class="org">
+  <div class="stage">
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <line class="link up" x1="50" y1="50" x2={main.x} y2={main.y} />
+      {placed.map((w, i) => <line class="link" x1="50" y1="50" x2={w.x} y2={w.y} style={`--d:${i * 0.4}s`} />)}
+      <line class="link back" x1={retro.x} y1={retro.y} x2="50" y2="50" />
+    </svg>
+    <div class="node main" style={`left:${main.x}%; top:${main.y}%`}>
+      <span class="e">🤖</span><b>Henry</b><small>Ops copilot</small>
+    </div>
+    <div class="node pm" style="left:50%; top:50%">
+      <span class="e">📌</span><b>Compass</b><small>PM · the only one who dispatches</small>
+    </div>
+    {
+      placed.map((w) => (
+        <div class="node" style={`left:${w.x}%; top:${w.y}%`}>
+          <span class="e">{w.emoji}</span>
+          <b>{w.name}</b>
+          <small>{w.role}</small>
+        </div>
+      ))
+    }
+    <div class="node retro" style={`left:${retro.x}%; top:${retro.y}%`}>
+      <span class="e">📈</span><b>Kaizen</b><small>Retro · 1–3 fixes a day</small>
+    </div>
+  </div>
+  <figcaption>
+    Seven agents, one rule: only the PM picks up work. Workers take one task at a time and report back with tests,
+    commits and evidence; the PM owns every status change.
+  </figcaption>
+</figure>
+
+<style>
+  .org {
+    margin: 2.5rem 0;
+    padding: clamp(1rem, 3vw, 2rem);
+    border-radius: var(--radius);
+    border: 1px solid var(--line);
+    background:
+      radial-gradient(circle at 1px 1px, var(--line) 1px, transparent 0) 0 0 / 18px 18px,
+      var(--card);
+  }
+  .stage {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    min-height: 340px;
+  }
+  svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .link {
+    stroke: var(--ink);
+    stroke-width: 1.5;
+    vector-effect: non-scaling-stroke;
+    stroke-dasharray: 2 6;
+    animation: flow 1.2s linear infinite;
+    animation-delay: var(--d, 0s);
+    opacity: 0.55;
+  }
+  .link.back {
+    stroke: var(--accent);
+    animation-direction: reverse;
+    opacity: 0.9;
+  }
+  .link.up {
+    opacity: 0.3;
+    animation: none;
+  }
+  @keyframes flow {
+    to {
+      stroke-dashoffset: -16;
+    }
+  }
+  .node {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    display: grid;
+    justify-items: center;
+    gap: 0.1rem;
+    width: max-content;
+    max-width: 11rem;
+    padding: 0.6rem 0.9rem;
+    border-radius: 16px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    text-align: center;
+    box-shadow: 0 10px 24px -16px rgb(0 0 0 / 0.4);
+    transition: transform 0.4s var(--ease-spring);
+  }
+  .node:hover {
+    transform: translate(-50%, -50%) scale(1.06);
+  }
+  .node .e {
+    font-size: 1.4rem;
+    line-height: 1;
+  }
+  .node b {
+    font-size: 0.95rem;
+  }
+  .node small {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    line-height: 1.3;
+  }
+  .pm {
+    background: var(--ink);
+    color: var(--bg);
+    padding: 1rem 1.2rem;
+    animation: beat 3s ease-in-out infinite;
+  }
+  .pm small {
+    color: color-mix(in oklab, var(--bg) 65%, transparent);
+  }
+  .retro {
+    border-color: var(--accent);
+  }
+  @keyframes beat {
+    50% {
+      box-shadow: 0 0 0 12px color-mix(in oklab, var(--accent) 18%, transparent);
+    }
+  }
+  figcaption {
+    margin-top: 1rem;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 1.05rem;
+    color: var(--muted);
+  }
+  @media (max-width: 560px) {
+    .stage {
+      aspect-ratio: 3 / 4;
+    }
+    .node {
+      padding: 0.45rem 0.6rem;
+      max-width: 7.5rem;
+    }
+    .node small {
+      font-size: 0.55rem;
+    }
+  }
+</style>

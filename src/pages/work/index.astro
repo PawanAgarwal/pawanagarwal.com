@@ -1,0 +1,112 @@
+---
+import Base from '../../layouts/Base.astro';
+import WorkCard from '../../components/WorkCard.astro';
+import Marquee from '../../components/Marquee.astro';
+import { getFeatured, getWork } from '../../utils';
+import FeaturedWriting from '../../components/FeaturedWriting.astro';
+import TalksList from '../../components/TalksList.astro';
+
+const all = await getWork();
+const work = all.filter((p) => p.data.kind === 'career');
+const lead = (await getFeatured())[0];
+---
+
+<Base title="Work" description="Products and platforms Pawan Agarwal has led at HackerOne, Salesforce and Microsoft, plus talks and press.">
+  <section class="container page">
+    <p class="eyebrow" data-reveal>Professional work · {work.length} projects</p>
+    <h1 class="title" data-reveal style="--i:1">
+      Work<span class="amp serif">&amp;</span><br />talks
+    </h1>
+    <p class="intro" data-reveal style="--i:2">
+      The products and platforms I’ve led, from Windows to Agentforce to security agents, and where I’ve talked or
+      written about them. Side projects live in the <a href="/lab/">Lab</a>.
+    </p>
+  </section>
+
+  <Marquee items={['Agentic AI', 'Security agents', 'ML platforms', 'Search', 'Cloud services']} />
+
+  <section class="container grid-wrap">
+    <h2 class="sub" data-reveal>At work</h2>
+    <div class="grid">
+      {work.map((p, i) => <WorkCard project={p} index={i} size={i === 0 ? 'large' : 'small'} />)}
+    </div>
+  </section>
+
+  <section class="container grid-wrap" id="talks">
+    <h2 class="sub" data-reveal>Talks <em class="serif">&amp; press</em></h2>
+    <FeaturedWriting variant="lead" />
+    <div class="talks">
+      <TalksList skip={lead?.data.external ? [lead.data.external] : []} />
+    </div>
+    <a href="/lab/" class="link-arrow more" data-reveal>Next: side projects in the Lab <span aria-hidden="true">→</span></a>
+  </section>
+</Base>
+
+<style>
+  .more {
+    margin-top: 2.4rem;
+  }
+  .talks {
+    margin-top: 1.6rem;
+  }
+  .intro a {
+    color: var(--accent);
+  }
+
+  .page {
+    padding-top: clamp(8rem, 16vw, 12rem);
+    padding-bottom: clamp(3rem, 6vw, 5rem);
+  }
+  .title {
+    margin-top: 1.2rem;
+    font-size: clamp(3.4rem, 1rem + 11vw, 11rem);
+    line-height: 0.85;
+    letter-spacing: -0.05em;
+  }
+  .amp {
+    display: inline-block;
+    margin-left: 0.08em;
+    color: var(--accent);
+    font-weight: 400;
+    transform: translateY(0.05em);
+  }
+  .intro {
+    max-width: 46ch;
+    margin: 2rem 0 0;
+    font-size: clamp(1.1rem, 1rem + 0.5vw, 1.4rem);
+    color: var(--ink-2);
+  }
+  .grid-wrap {
+    padding-top: clamp(3rem, 6vw, 5rem);
+  }
+  .sub {
+    font-size: clamp(1.8rem, 1.2rem + 2vw, 3rem);
+    margin-bottom: 1.5rem;
+  }
+  .sub em {
+    font-weight: 400;
+    color: var(--muted);
+  }
+  .grid.lab {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  @media (max-width: 1100px) {
+    .grid.lab {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(1rem, 2.5vw, 2rem);
+  }
+  .grid > :global(.large) {
+    grid-column: 1 / -1;
+  }
+  @media (max-width: 860px) {
+    .grid,
+    .grid.lab {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

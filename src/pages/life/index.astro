@@ -1,0 +1,126 @@
+---
+import Base from '../../layouts/Base.astro';
+import LifeCard from '../../components/LifeCard.astro';
+import { LIFE_KINDS, getLife } from '../../utils';
+
+const items = await getLife();
+const kinds = Object.entries(LIFE_KINDS).filter(([k]) => items.some((i) => i.data.kind === k));
+---
+
+<Base title="Off the clock" description="Travel, robotics and other things Pawan Agarwal does away from work.">
+  <section class="container page">
+    <p class="eyebrow" data-reveal>Personal · away from work</p>
+    <h1 class="title" data-reveal style="--i:1">Off the <em class="serif">clock</em></h1>
+    <p class="intro" data-reveal style="--i:2">
+      Trips, robots and whatever else I get up to when I’m not working. Nothing here is about AI. Probably.
+    </p>
+
+    {
+      kinds.length > 1 && (
+        <div class="filters" data-reveal style="--i:3" role="group" aria-label="Filter">
+          <button type="button" class="chip active" data-k="all">All</button>
+          {kinds.map(([k, v]) => (
+            <button type="button" class="chip" data-k={k}>
+              <span aria-hidden="true">{v.glyph}</span> {v.label}
+            </button>
+          ))}
+        </div>
+      )
+    }
+
+    {
+      items.length ? (
+        <div class="board">
+          {items.map((item, i) => (
+            <div class="cell" data-kind={item.data.kind}>
+              <LifeCard item={item} index={i} />
+            </div>
+          ))}
+        </div>
+      ) : (
+        <p class="empty" data-reveal>Nothing here yet. Check back after the next trip.</p>
+      )
+    }
+  </section>
+</Base>
+
+<script>
+  function initLife() {
+    const chips = [...document.querySelectorAll<HTMLButtonElement>('[data-k]')];
+    const cells = [...document.querySelectorAll<HTMLElement>('.board .cell')];
+    chips.forEach((chip) =>
+      chip.addEventListener('click', () => {
+        chips.forEach((c) => c.classList.toggle('active', c === chip));
+        const k = chip.dataset.k;
+        cells.forEach((c) => (c.hidden = k !== 'all' && c.dataset.kind !== k));
+      }),
+    );
+  }
+  document.addEventListener('astro:page-load', initLife);
+</script>
+
+<style>
+  .page {
+    padding-top: clamp(8rem, 16vw, 12rem);
+    padding-bottom: clamp(4rem, 8vw, 7rem);
+  }
+  .title {
+    margin-top: 1.2rem;
+    font-size: clamp(3.4rem, 1rem + 10vw, 10rem);
+    line-height: 0.88;
+    letter-spacing: -0.05em;
+  }
+  .title em {
+    font-weight: 400;
+    color: var(--accent);
+  }
+  .intro {
+    max-width: 44ch;
+    margin: 2rem 0 0;
+    font-size: clamp(1.1rem, 1rem + 0.5vw, 1.4rem);
+    color: var(--ink-2);
+  }
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 2.5rem;
+  }
+  .chip {
+    padding: 0.5rem 0.95rem;
+    border: 1px solid var(--line);
+    border-radius: 99px;
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+  .chip.active {
+    background: var(--ink);
+    color: var(--bg);
+  }
+  .board {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(1.8rem, 4vw, 3.5rem);
+    margin-top: clamp(3rem, 6vw, 5rem);
+  }
+  .cell[hidden] {
+    display: none;
+  }
+  .empty {
+    margin-top: 4rem;
+    color: var(--muted);
+  }
+  @media (max-width: 1000px) {
+    .board {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 620px) {
+    .board {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

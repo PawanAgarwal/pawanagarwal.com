@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="16" fill="#141414"/>
+  <circle cx="46" cy="18" r="6" fill="#FF5B23"/>
+  <text x="11" y="47" font-family="Arial Black, Helvetica, sans-serif" font-weight="900" font-size="30" fill="#F3F0E8">PA</text>
+</svg>

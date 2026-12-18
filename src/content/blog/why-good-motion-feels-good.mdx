@@ -1,0 +1,45 @@
+---
+title: Why good motion feels good
+description: "A hands-on look at easing curves: drag the handles and feel the difference."
+pubDate: 2026-12-10
+tags: [design, interaction]
+stage: budding
+placeholder: true
+---
+
+import EasingPlayground from '../../components/interactive/EasingPlayground.astro';
+import Callout from '../../components/interactive/Callout.astro';
+
+<Callout title="Sample interactive post">
+  This post shows what an interactive, “explorable” post can look like on this site. Keep it as a template, or delete it once you have your own.
+</Callout>
+
+Things in the real world don't start or stop instantly. A door swings, slows, settles. When an interface moves at a constant speed, our brains notice that something is off, even if we can't say what.
+
+That “something” is the **easing curve**: a function that maps *time* to *progress*. The curve below is one. Try dragging the orange handles.
+
+<EasingPlayground />
+
+## Reading the curve
+
+The horizontal axis is time, from start to end. The vertical axis is how far the animation has got. A straight diagonal is *linear*: steady, mechanical, a bit dead.
+
+- **Steep at the start** means the motion launches quickly then glides in to land. This is the “expo-out” preset, and it's what most of this site uses.
+- **Flat at the start** means a slow wind-up, which suits things *leaving* the screen.
+- **Going above the top** means overshoot. The ball flies past its target and springs back, which reads as playful and physical.
+
+## In code
+
+In CSS, the curve is one line:
+
+```css
+.card {
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+```
+
+Copy the value from the playground into any `transition` or `animation` and you're done.
+
+## The rule of thumb
+
+Enter with an ease-out, exit with an ease-in, and keep most things between 200 and 600 milliseconds. Then break the rules on purpose when you want something to feel alive.

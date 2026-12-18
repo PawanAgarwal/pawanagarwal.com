@@ -1,0 +1,29 @@
+---
+title: What a 60× speedup taught me about bottlenecks
+description: Notes from taking Anthropic's performance take-home from 147,734 cycles to 2,458.
+pubDate: 2026-12-18
+tags: [performance, engineering]
+stage: budding
+---
+
+import LineChart from '../../components/charts/LineChart.astro';
+import data from '../../data/takehome.json';
+
+Anthropic published its old performance-engineering take-home: make one kernel run as fast as possible on a simulated VLIW + SIMD processor, without touching the tests. I took it from **147,734 cycles to 2,458**, a 60× speedup, in ten commits.
+
+<LineChart
+  x={data.steps.map((s) => s.label)}
+  series={[{ label: 'Cycles', color: 'var(--accent)', values: data.steps.map((s) => s.cycles) }]}
+  log
+  format="cycles"
+  markers
+  height={280}
+/>
+
+Three things I'd tell anyone starting it:
+
+1. **The first 22× is free.** Vectorising the kernel and making the tree step branch-free does most of the work in a single step. Everything after that is a fight for single-digit percentages.
+2. **After that, find the full engine.** The final kernel needs at least 1,451 cycles just for its vector math and 1,339 for its loads. Knowing that told me where the next win had to come from.
+3. **Measure from the tests, not from your notes.** Two commit messages along the way claimed the wrong speedup.
+
+The full story, with every step charted, is in the case study: [60× faster on Anthropic’s performance take-home](/lab/performance-takehome/).

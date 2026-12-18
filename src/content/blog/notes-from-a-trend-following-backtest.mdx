@@ -1,0 +1,18 @@
+---
+title: Eight backtests, five of them wrong
+description: What a walk-forward trend-following experiment taught me about diversification, costs and honest benchmarks.
+pubDate: 2026-12-18
+tags: [quant, research]
+stage: budding
+---
+
+I tried to beat the S&P 500's risk-adjusted return using only textbook trend-following: 12-month momentum, a 200-day trend filter and inverse-volatility weights across 245 asset classes. It worked, with a walk-forward Sharpe of **0.91 against SPY's 0.84**. But the interesting part is how many attempts didn't.
+
+- **Concentration lost.** Holding the top 5 trending assets sent volatility to 28% and the Sharpe ratio to 0.70. Holding 20 lifted it to 0.91. Diversification was the biggest lever, by far.
+- **Clever blends lost.** Mixing 6-month momentum into the 12-month signal cut the Sharpe ratio roughly in half.
+- **Daily trading lost.** Recomputing the portfolio every day multiplied turnover 6× and was worse even before costs.
+- **One daily switch won.** Cutting exposure when the market itself is in a downtrend improved the result at almost no cost.
+
+The lesson I keep relearning: write down every failure, and judge each idea out of sample before building on it.
+
+Charts, the full rule and the iteration log are in the case study: [A trend strategy that beat SPY’s Sharpe](/lab/cross-asset-trend/).

@@ -1,0 +1,55 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Not found">
+  <section class="container lost">
+    <p class="eyebrow">Error 404</p>
+    <h1 class="big" aria-label="404">
+      <span>4</span><span class="o" aria-hidden="true"></span><span>4</span>
+    </h1>
+    <p class="msg">This page wandered off into the garden. <em class="serif">Let’s get you back.</em></p>
+    <a class="btn" href="/" data-magnetic>Take me home <span aria-hidden="true">↩</span></a>
+  </section>
+</Base>
+
+<style>
+  .lost {
+    min-height: 90vh;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    text-align: center;
+    padding-top: 6rem;
+  }
+  .big {
+    display: flex;
+    align-items: center;
+    gap: 0.05em;
+    margin: 1rem 0;
+    font-size: clamp(8rem, 30vw, 22rem);
+    line-height: 0.8;
+    letter-spacing: -0.06em;
+  }
+  .o {
+    display: inline-block;
+    width: 0.7em;
+    height: 0.7em;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: bob 2.2s var(--ease-out) infinite alternate;
+  }
+  @keyframes bob {
+    from {
+      transform: translateY(-8%) scale(0.95);
+    }
+    to {
+      transform: translateY(8%) scale(1.05);
+      border-radius: 40% 60% 55% 45%;
+    }
+  }
+  .msg {
+    font-size: clamp(1.2rem, 1rem + 1vw, 1.8rem);
+    margin: 0 0 2.5rem;
+  }
+</style>

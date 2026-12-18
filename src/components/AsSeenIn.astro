@@ -1,0 +1,98 @@
+---
+// "As seen in" strip: where Pawan's writing and talks have appeared.
+// Plain wordmarks set in the site's own type, not company logos.
+const venues = [
+  { name: 'Forbes', style: 'serif', href: 'https://www.forbes.com/councils/forbestechcouncil/2026/03/30/the-kubernetes-moment-for-agents/' },
+  { name: 'AWS re:Invent', style: 'sans', href: '/about/#talks' },
+  { name: 'NVIDIA GTC', style: 'sans wide', href: '/about/#talks' },
+  { name: 'HackerOne', style: 'sans', href: 'https://www.hackerone.com/blog/agentic-ptaas-security-architecture' },
+  { name: 'AWS ML Blog', style: 'mono', href: 'https://aws.amazon.com/blogs/machine-learning/boosting-salesforce-einsteins-code-generating-model-performance-with-amazon-sagemaker' },
+  { name: 'Salesforce Engineering', style: 'serif', href: 'https://engineering.salesforce.com/revolutionizing-ai-how-sagemaker-enhances-salesforce-einsteins-large-language-model-latency-and-throughput/' },
+];
+---
+
+<section class="container seen" aria-label="Writing and talks have appeared in">
+  <p class="eyebrow" data-reveal>As seen in</p>
+  <ul>
+    {
+      venues.map((v, i) => (
+        <li data-reveal style={`--i:${i}`}>
+          <a
+            href={v.href}
+            class={v.style}
+            {...(v.href.startsWith('http') ? { target: '_blank', rel: 'noopener' } : {})}
+          >
+            {v.name}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<style>
+  .seen {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 2rem;
+    padding-block: clamp(1.6rem, 3vw, 2.4rem);
+    border-bottom: 1px solid var(--line);
+  }
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.8rem 2rem;
+  }
+  a {
+    color: var(--muted);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color 0.3s;
+  }
+  a:hover {
+    color: var(--accent);
+  }
+  li:first-child a {
+    color: var(--ink);
+  }
+  .serif {
+    font-family: var(--font-serif);
+    font-size: clamp(1.5rem, 1.2rem + 0.9vw, 2.1rem);
+    letter-spacing: -0.01em;
+  }
+  li:first-child .serif {
+    font-weight: 400;
+    font-size: clamp(1.9rem, 1.5rem + 1.2vw, 2.6rem);
+  }
+  .sans {
+    font-family: var(--font-display);
+    font-weight: 750;
+    font-size: clamp(1.1rem, 1rem + 0.5vw, 1.45rem);
+    letter-spacing: -0.03em;
+  }
+  .wide {
+    font-variation-settings: 'wdth' 125;
+    letter-spacing: 0.02em;
+  }
+  .mono {
+    font-family: var(--font-mono);
+    font-size: 0.95rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  @media (max-width: 760px) {
+    .seen {
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+    ul {
+      justify-content: flex-start;
+    }
+  }
+</style>

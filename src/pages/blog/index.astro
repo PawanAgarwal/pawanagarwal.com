@@ -1,0 +1,167 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostRow from '../../components/PostRow.astro';
+import { STAGES } from '../../consts';
+import { getPosts } from '../../utils';
+import FeaturedWriting from '../../components/FeaturedWriting.astro';
+
+const posts = await getPosts();
+const tags = [...new Set(posts.flatMap((p) => p.data.tags))].sort();
+---
+
+<Base title="Writing" description="Notes, essays and experiments by Pawan Agarwal.">
+  <section class="container page">
+    <p class="eyebrow" data-reveal>The garden · {posts.length} {posts.length === 1 ? 'post' : 'posts'}</p>
+    <h1 class="title" data-reveal style="--i:1">Writing<em class="serif">, slowly.</em></h1>
+    <p class="intro" data-reveal style="--i:2">
+      Notes that grow over time. Some are rough sketches, some are finished essays. The badge on each one tells you which.
+    </p>
+
+    <div class="feat">
+      <p class="eyebrow" data-reveal>Featured</p>
+      <FeaturedWriting />
+    </div>
+
+    <h2 class="all-h" data-reveal>Everything <em class="serif">in the garden</em></h2>
+
+    <div class="filters" data-reveal style="--i:3" role="group" aria-label="Filter posts">
+      <button type="button" class="chip active" data-filter="all">All</button>
+      {
+        Object.entries(STAGES).map(([k, s]) => (
+          <button type="button" class="chip" data-filter={`stage:${k}`}>
+            <span aria-hidden="true">{s.icon}</span> {s.label}
+          </button>
+        ))
+      }
+      {
+        posts.some((p) => p.data.external) && (
+          <button type="button" class="chip" data-filter="stage:elsewhere">
+            ↗ Published elsewhere
+          </button>
+        )
+      }
+      <span class="sep" aria-hidden="true"></span>
+      {
+        tags.map((t) => (
+          <button type="button" class="chip" data-filter={`tag:${t}`}>
+            #{t}
+          </button>
+        ))
+      }
+    </div>
+
+    <div class="posts">
+      {
+        posts.map((post, i) => (
+          <div
+            class="item"
+            data-stage={post.data.external ? 'elsewhere' : post.data.stage}
+            data-tags={post.data.tags.join(' ')}
+          >
+            <PostRow post={post} index={i} />
+          </div>
+        ))
+      }
+    </div>
+    <p class="empty" hidden>Nothing here yet. Try another filter.</p>
+  </section>
+</Base>
+
+<script>
+  function initFilters() {
+    const chips = [...document.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+    const items = [...document.querySelectorAll<HTMLElement>('.posts .item')];
+    const empty = document.querySelector<HTMLElement>('.empty');
+    if (!chips.length) return;
+    chips.forEach((chip) =>
+      chip.addEventListener('click', () => {
+        chips.forEach((c) => c.classList.toggle('active', c === chip));
+        const [kind, value] = chip.dataset.filter!.split(':');
+        let shown = 0;
+        items.forEach((item) => {
+          const ok =
+            kind === 'all' ||
+            (kind === 'stage' && item.dataset.stage === value) ||
+            (kind === 'tag' && item.dataset.tags!.split(' ').includes(value));
+          item.hidden = !ok;
+          if (ok) shown++;
+        });
+        if (empty) empty.hidden = shown > 0;
+      }),
+    );
+  }
+  document.addEventListener('astro:page-load', initFilters);
+</script>
+
+<style>
+  .feat {
+    display: grid;
+    gap: 1.2rem;
+    margin: clamp(3rem, 6vw, 5rem) 0 clamp(4rem, 8vw, 6rem);
+  }
+  .all-h {
+    margin: 0 0 1.5rem;
+    font-size: clamp(2rem, 1.2rem + 3vw, 3.6rem);
+    letter-spacing: -0.04em;
+    line-height: 1;
+  }
+
+  .page {
+    padding-top: clamp(8rem, 16vw, 12rem);
+  }
+  .title {
+    margin-top: 1.2rem;
+    font-size: clamp(3.4rem, 1rem + 12vw, 12rem);
+    line-height: 0.85;
+    letter-spacing: -0.05em;
+  }
+  .title em {
+    font-weight: 400;
+    color: var(--accent);
+  }
+  .intro {
+    max-width: 46ch;
+    margin: 2rem 0 3rem;
+    font-size: clamp(1.1rem, 1rem + 0.5vw, 1.4rem);
+    color: var(--ink-2);
+  }
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 2.5rem;
+  }
+  .chip {
+    font: inherit;
+    font-size: 0.92rem;
+    padding: 0.5rem 1rem;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--ink);
+    cursor: pointer;
+    transition: background-color 0.25s, color 0.25s, transform 0.4s var(--ease-spring);
+  }
+  .chip:hover {
+    transform: translateY(-2px);
+  }
+  .chip.active {
+    background: var(--ink);
+    color: var(--bg);
+    border-color: var(--ink);
+  }
+  .sep {
+    width: 1px;
+    height: 1.5rem;
+    margin-inline: 0.4rem;
+    background: var(--line);
+  }
+  .posts {
+    border-bottom: 1px solid var(--line);
+  }
+  .empty {
+    color: var(--muted);
+    padding: 2rem 0;
+  }
+</style>

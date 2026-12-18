@@ -1,0 +1,80 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Placeholder from '../../components/Placeholder.astro';
+import { LIFE_KINDS, formatDate, getLife } from '../../utils';
+import '../../styles/prose.css';
+
+export async function getStaticPaths() {
+  const items = await getLife();
+  return items.map((item) => ({ params: { slug: item.id }, props: { item } }));
+}
+
+const { item } = Astro.props;
+const { Content } = await render(item);
+const { title, description, date, kind, place, placeholder } = item.data;
+const k = LIFE_KINDS[kind];
+const color = item.data.color ?? k.color;
+---
+
+<Base title={title} description={description}>
+  <article class="container entry" style={`--c:${color}`}>
+    <a href="/life/" class="back link-arrow"><span aria-hidden="true">←</span> Off the clock</a>
+    <div class="hero" aria-hidden="true">
+      <span class="glyph">{k.glyph}</span>
+    </div>
+    <p class="meta mono" data-reveal>
+      {k.label} · {formatDate(date)}{place && ` · ${place}`}
+      {placeholder && <Placeholder tag />}
+    </p>
+    <h1 class="serif">{title}</h1>
+    <p class="lede">{description}</p>
+    <div class="prose">
+      <Content />
+    </div>
+  </article>
+</Base>
+
+<style>
+  .entry {
+    max-width: 860px;
+    padding-top: clamp(7rem, 14vw, 10rem);
+    padding-bottom: clamp(4rem, 8vw, 7rem);
+  }
+  .hero {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 16 / 7;
+    margin: 2rem 0 2.2rem;
+    border-radius: var(--radius);
+    background:
+      radial-gradient(circle at 75% 25%, rgb(255 255 255 / 0.45), transparent 45%),
+      var(--c);
+  }
+  .glyph {
+    font-size: clamp(4rem, 12vw, 8rem);
+    color: #141414;
+    opacity: 0.85;
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    align-items: center;
+    color: var(--muted);
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  h1 {
+    margin: 0.8rem 0 0;
+    font-size: clamp(3rem, 1.5rem + 6vw, 6.5rem);
+    font-weight: 400;
+    line-height: 0.95;
+  }
+  .lede {
+    margin: 1.2rem 0 2.5rem;
+    font-size: 1.25rem;
+    color: var(--ink-2);
+  }
+</style>

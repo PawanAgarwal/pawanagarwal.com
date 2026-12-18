@@ -1,0 +1,57 @@
+---
+// Aside box for posts. Usage in MDX: <Callout type="tip" title="Heads up">…</Callout>
+interface Props {
+  type?: 'note' | 'tip' | 'warn';
+  title?: string;
+}
+const { type = 'note', title } = Astro.props;
+const icons = { note: '✎', tip: '✺', warn: '!' };
+---
+
+<aside class:list={['callout', type]}>
+  <span class="icon" aria-hidden="true">{icons[type]}</span>
+  <div>
+    {title && <p class="title">{title}</p>}
+    <slot />
+  </div>
+</aside>
+
+<style>
+  .callout {
+    --c: var(--blue);
+    display: grid;
+    grid-template-columns: 2.2rem 1fr;
+    gap: 0.9rem;
+    margin: 2rem 0;
+    padding: 1.2rem 1.3rem;
+    border-radius: 16px;
+    border: 1px solid color-mix(in oklab, var(--c) 40%, transparent);
+    background: color-mix(in oklab, var(--c) 9%, transparent);
+  }
+  .tip {
+    --c: var(--accent);
+  }
+  .warn {
+    --c: #e0a400;
+  }
+  .icon {
+    display: grid;
+    place-items: center;
+    width: 2.2rem;
+    height: 2.2rem;
+    border-radius: 50%;
+    background: var(--c);
+    color: #fff;
+    font-weight: 800;
+  }
+  .title {
+    margin: 0 0 0.3rem;
+    font-weight: 700;
+  }
+  .callout :global(p:last-child) {
+    margin-bottom: 0;
+  }
+  .callout :global(p:first-child) {
+    margin-top: 0;
+  }
+</style>

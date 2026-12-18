@@ -1,0 +1,66 @@
+{
+ "baseline": 147734,
+ "note": "Cycle counts measured by running the unmodified tests/submission_tests.py at each commit.",
+ "steps": [
+  {
+   "commit": "5452f74",
+   "cycles": 147734,
+   "label": "Starter code",
+   "what": "The deliberately slow reference kernel: one scalar operation at a time."
+  },
+  {
+   "commit": "f28ccd8",
+   "cycles": 6762,
+   "label": "Vectorise",
+   "what": "Process 8 inputs per instruction with SIMD, pipeline the gathers, and make the tree step branch-free: next index = 2·idx + (val % 2) + 1, wrap = idx · (idx < n)."
+  },
+  {
+   "commit": "e98d7a9",
+   "cycles": 3572,
+   "label": "Fold the hash",
+   "what": "Rewrite three hash stages as a single multiply-add each, since (a + c) + (a << s) = a·(2^s + 1) + c, and keep every input in scratch across all rounds."
+  },
+  {
+   "commit": "18a834e",
+   "cycles": 3702,
+   "label": "A step back",
+   "what": "A restructure that cost 130 cycles before it paid off. Kept for the next idea."
+  },
+  {
+   "commit": "df0e5bf",
+   "cycles": 3352,
+   "label": "Overlap loads",
+   "what": "Start the next batch’s scattered loads while the current batch is still hashing."
+  },
+  {
+   "commit": "8d400c3",
+   "cycles": 2952,
+   "label": "4 vectors",
+   "what": "Work on four vectors at once with aggressive software pipelining."
+  },
+  {
+   "commit": "472e425",
+   "cycles": 2892,
+   "label": "Triple pipeline",
+   "what": "Triple-pipelined scatter and better address banking to dodge load conflicts."
+  },
+  {
+   "commit": "4174a88",
+   "cycles": 2882,
+   "label": "Finer chunks",
+   "what": "Cycle-sized chunks so the scheduler can pack instructions more tightly."
+  },
+  {
+   "commit": "895496b",
+   "cycles": 2701,
+   "label": "Global schedule",
+   "what": "Drop wrap-around checks that can never fire and schedule instructions across the whole kernel."
+  },
+  {
+   "commit": "5dd308d",
+   "cycles": 2458,
+   "label": "8 vectors",
+   "what": "Eight vectors in flight, interleaved hash operations and pipelining across rounds."
+  }
+ ]
+}

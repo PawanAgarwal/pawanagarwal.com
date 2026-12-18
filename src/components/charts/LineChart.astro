@@ -1,0 +1,431 @@
+---
+// Responsive line chart. Lines are SVG (stretched to fit, strokes stay crisp);
+// labels and markers are HTML so text stays readable on phones.
+// Hover or touch shows a crosshair with every series' value. Lines draw in on scroll.
+interface Series {
+  label: string;
+  color: string;
+  values: number[];
+  dashed?: boolean;
+  area?: boolean;
+}
+interface Props {
+  x: (string | number)[]; // dates (YYYY-MM-DD) or labels, one per point
+  series: Series[];
+  log?: boolean;
+  format?: 'mult' | 'pct' | 'num' | 'cycles';
+  height?: number; // px on desktop
+  markers?: boolean;
+  markerLabels?: string[]; // text shown above each marker
+  yMin?: number;
+  yMax?: number;
+  zero?: boolean; // draw a line at y = 0
+  title?: string;
+  caption?: string;
+}
+const {
+  x,
+  series,
+  log = false,
+  format = 'num',
+  height = 360,
+  markers = false,
+  markerLabels,
+  zero = false,
+  title,
+  caption,
+} = Astro.props;
+
+const all = series.flatMap((s) => s.values);
+let lo = Astro.props.yMin ?? Math.min(...all);
+let hi = Astro.props.yMax ?? Math.max(...all);
+if (!log) {
+  const pad = (hi - lo) * 0.06;
+  lo = Astro.props.yMin ?? lo - pad;
+  hi = Astro.props.yMax ?? hi + pad;
+}
+const T = (v: number) => (log ? Math.log10(v) : v);
+const tLo = T(lo);
+const tHi = T(hi);
+const W = 1000;
+const H = 1000;
+const px = (i: number) => (x.length === 1 ? 0 : (i / (x.length - 1)) * W);
+const py = (v: number) => H - ((T(v) - tLo) / (tHi - tLo)) * H;
+const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(3)}%`;
+
+const fmt = (v: number) => {
+  if (format === 'pct') return `${(v * 100).toFixed(Math.abs(v) < 0.1 ? 1 : 0)}%`;
+  if (format === 'mult') return `${v.toFixed(2)}×`;
+  if (format === 'cycles') return v >= 10000 ? `${Math.round(v / 1000)}k` : v.toLocaleString('en-US');
+  return v.toLocaleString('en-US', { maximumFractionDigits: 2 });
+};
+
+// y ticks
+let ticks: number[] = [];
+if (log) {
+  for (let e = Math.floor(tLo); e <= Math.ceil(tHi); e++) {
+    for (const m of [1, 2, 5]) {
+      const v = m * 10 ** e;
+      if (v >= lo && v <= hi) ticks.push(v);
+    }
+  }
+  if (ticks.length > 7) ticks = ticks.filter((v) => Math.log10(v) % 1 === 0);
+} else {
+  const span = hi - lo;
+  const raw = span / 5;
+  const mag = 10 ** Math.floor(Math.log10(raw));
+  const step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((s) => span / s <= 6)!;
+  for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) ticks.push(+v.toFixed(10));
+}
+
+// x ticks: years for dates, otherwise every label (thinned)
+const isDate = typeof x[0] === 'string' && /^\d{4}-\d{2}/.test(String(x[0]));
+let xTicks: { i: number; text: string }[] = [];
+if (isDate) {
+  let last = '';
+  x.forEach((d, i) => {
+    const y = String(d).slice(0, 4);
+    if (y !== last) {
+      if (last) xTicks.push({ i, text: y });
+      last = y;
+    }
+  });
+  if (xTicks.length > 8) xTicks = xTicks.filter((_, k) => k % 2 === 0);
+} else {
+  const every = Math.ceil(x.length / 10);
+  xTicks = x.map((t, i) => ({ i, text: String(t) })).filter((_, i) => i % every === 0);
+}
+
+const path = (vals: number[]) => vals.map((v, i) => `${i ? 'L' : 'M'}${px(i).toFixed(2)} ${py(v).toFixed(2)}`).join('');
+const area = (vals: number[]) => {
+  const base = py(Math.max(lo, Math.min(hi, zero ? 0 : lo)));
+  return `${path(vals)}L${W} ${base}L0 ${base}Z`;
+};
+const payload = JSON.stringify({
+  x,
+  s: series.map((s) => ({ l: s.label, c: s.color, v: s.values })),
+  f: format,
+});
+---
+
+<figure class="chart" data-chart={payload}>
+  {title && <figcaption class="title">{title}</figcaption>}
+  <div class="legend">
+    {
+      series.map((s) => (
+        <span class="key">
+          <i style={`--c:${s.color}`} class:list={{ dashed: s.dashed }} />
+          {s.label}
+        </span>
+      ))
+    }
+  </div>
+  <div class="plot" style={`--h:${height}px`}>
+    {
+      ticks.map((t) => (
+        <span class="ytick" style={`top:${pct(py(t), H)}`}>
+          <span>{fmt(t)}</span>
+        </span>
+      ))
+    }
+    {
+      xTicks.map((t) => (
+        <span class="xtick" style={`left:${pct(px(t.i), W)}`}>
+          {t.text}
+        </span>
+      ))
+    }
+    <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true">
+      {zero && lo < 0 && hi > 0 && <line class="zero" x1="0" x2={W} y1={py(0)} y2={py(0)} />}
+      {
+        series.map(
+          (s) =>
+            s.area && <path class="area" d={area(s.values)} style={`fill:${s.color}`} />,
+        )
+      }
+      {
+        series.map((s, k) => (
+          <path
+            class:list={['line', { dashed: s.dashed }]}
+            d={path(s.values)}
+            pathLength="1"
+            style={`stroke:${s.color}; --d:${k * 250}ms`}
+          />
+        ))
+      }
+    </svg>
+    {
+      markers &&
+        series[0].values.map((v, i) => (
+          <span class="marker" style={`left:${pct(px(i), W)}; top:${pct(py(v), H)}; --c:${series[0].color}; --i:${i}`}>
+            {markerLabels?.[i] && <span class="mlabel">{markerLabels[i]}</span>}
+          </span>
+        ))
+    }
+    <span class="cross" aria-hidden="true"></span>
+    <div class="tip" aria-hidden="true"></div>
+  </div>
+  {caption && <p class="caption">{caption}</p>}
+</figure>
+
+<script>
+  function initCharts() {
+    document.querySelectorAll<HTMLElement>('[data-chart]:not([data-ready])').forEach((fig) => {
+      fig.dataset.ready = '1';
+      const data = JSON.parse(fig.dataset.chart!) as {
+        x: (string | number)[];
+        s: { l: string; c: string; v: number[] }[];
+        f: string;
+      };
+      const plot = fig.querySelector<HTMLElement>('.plot')!;
+      const cross = fig.querySelector<HTMLElement>('.cross')!;
+      const tip = fig.querySelector<HTMLElement>('.tip')!;
+      const n = data.x.length;
+      const fmt = (v: number) => {
+        if (data.f === 'pct') return `${(v * 100).toFixed(1)}%`;
+        if (data.f === 'mult') return `${v.toFixed(2)}×`;
+        return v.toLocaleString('en-US', { maximumFractionDigits: 2 });
+      };
+
+      // Draw lines in when the chart scrolls into view.
+      new IntersectionObserver(
+        ([e], io) => {
+          if (e.isIntersecting) {
+            fig.classList.add('drawn');
+            io.disconnect();
+          }
+        },
+        { threshold: 0.3 },
+      ).observe(fig);
+
+      const show = (clientX: number) => {
+        const r = plot.getBoundingClientRect();
+        const t = Math.min(1, Math.max(0, (clientX - r.left) / r.width));
+        const i = Math.round(t * (n - 1));
+        const left = (i / Math.max(1, n - 1)) * 100;
+        cross.style.left = `${left}%`;
+        fig.classList.add('hover');
+        const rows = data.s
+          .map((s) => `<span><i style="background:${s.c}"></i>${s.l}<b>${fmt(s.v[i])}</b></span>`)
+          .join('');
+        tip.innerHTML = `<strong>${data.x[i]}</strong>${rows}`;
+        tip.style.left = `${left}%`;
+        tip.classList.toggle('flip', left > 60);
+      };
+      plot.addEventListener('pointermove', (e) => show(e.clientX));
+      plot.addEventListener('pointerdown', (e) => show(e.clientX));
+      plot.addEventListener('pointerleave', () => fig.classList.remove('hover'));
+    });
+  }
+  document.addEventListener('astro:page-load', initCharts);
+</script>
+
+<style>
+  .chart {
+    margin: 2.5rem 0;
+    padding: clamp(1rem, 3vw, 1.8rem) clamp(1rem, 3vw, 1.8rem) 1.4rem;
+    border-radius: var(--radius);
+    border: 1px solid var(--line);
+    background: var(--card);
+  }
+  .title {
+    font-weight: 700;
+    font-size: 1.1rem;
+    letter-spacing: -0.01em;
+    margin-bottom: 0.6rem;
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.2rem;
+    margin-bottom: 1.2rem;
+    font-size: 0.85rem;
+    color: var(--ink-2);
+  }
+  .key {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  .key i {
+    width: 1.4rem;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--c);
+  }
+  .key i.dashed {
+    height: 2px;
+    opacity: 0.7;
+  }
+  .plot {
+    position: relative;
+    height: min(var(--h), 62vw);
+    min-height: 220px;
+    margin: 0.4rem 0 2rem 3.2rem;
+    touch-action: pan-y;
+    cursor: crosshair;
+  }
+  svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .line {
+    fill: none;
+    stroke-width: 2.5;
+    vector-effect: non-scaling-stroke;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 2s var(--ease-out) var(--d);
+  }
+  /* Benchmark lines: thinner and quieter (a real dash pattern breaks on pathLength=1). */
+  .line.dashed {
+    stroke-width: 1.6;
+    stroke-opacity: 0.7;
+  }
+  .drawn .line {
+    stroke-dashoffset: 0;
+  }
+  .area {
+    opacity: 0;
+    transition: opacity 1.2s ease 0.6s;
+  }
+  .drawn .area {
+    opacity: 0.12;
+  }
+  .zero {
+    stroke: var(--muted);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+    stroke-dasharray: 4 4;
+  }
+  .ytick {
+    position: absolute;
+    left: -3.2rem;
+    right: 0;
+    height: 0;
+    border-top: 1px solid var(--line);
+  }
+  .ytick span {
+    position: absolute;
+    left: 0;
+    width: 2.8rem;
+    transform: translateY(-50%);
+    text-align: right;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: var(--muted);
+    background: var(--card);
+  }
+  .xtick {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    transform: translateX(-50%);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .marker {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    margin: -6px 0 0 -6px;
+    border-radius: 50%;
+    background: var(--c);
+    border: 2px solid var(--card);
+    transform: scale(0);
+    transition: transform 0.5s var(--ease-spring) calc(var(--i) * 140ms + 200ms);
+  }
+  .drawn .marker {
+    transform: scale(1);
+  }
+  .mlabel {
+    position: absolute;
+    bottom: 150%;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    white-space: nowrap;
+    color: var(--ink);
+  }
+  .cross {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: var(--ink);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .tip {
+    position: absolute;
+    top: 0;
+    z-index: 2;
+    display: grid;
+    gap: 0.2rem;
+    min-width: 11rem;
+    padding: 0.6rem 0.75rem;
+    border-radius: 10px;
+    background: var(--ink);
+    color: var(--bg);
+    font-size: 0.78rem;
+    transform: translateX(12px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s;
+  }
+  .tip.flip {
+    transform: translateX(calc(-100% - 12px));
+  }
+  .tip :global(strong) {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    opacity: 0.7;
+  }
+  .tip :global(span) {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .tip :global(i) {
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+  }
+  .tip :global(b) {
+    margin-left: auto;
+    padding-left: 0.8rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .hover .cross,
+  .hover .tip {
+    opacity: 1;
+  }
+  .caption {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 1.05rem;
+    color: var(--muted);
+  }
+  @media (max-width: 560px) {
+    .plot {
+      margin-left: 2.6rem;
+    }
+    .ytick {
+      left: -2.6rem;
+    }
+    .ytick span {
+      width: 2.3rem;
+    }
+    .mlabel {
+      display: none;
+    }
+  }
+</style>

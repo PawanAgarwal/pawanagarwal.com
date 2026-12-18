@@ -1,0 +1,14 @@
+---
+import ProjectPage from '../../components/ProjectPage.astro';
+import { getWork } from '../../utils';
+
+export async function getStaticPaths() {
+  const same = (await getWork()).filter((p) => p.data.kind === 'lab');
+  return same.map((project, i) => ({
+    params: { slug: project.id },
+    props: { project, nextProject: same[(i + 1) % same.length] },
+  }));
+}
+---
+
+<ProjectPage {...Astro.props} />

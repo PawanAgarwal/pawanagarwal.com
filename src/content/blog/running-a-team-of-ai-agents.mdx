@@ -1,0 +1,19 @@
+---
+title: I ran a software team made of AI agents
+description: Seven agents, one PM agent and a cron schedule shipped 11 pull requests in a day. Coordination, not coding, was the hard part.
+pubDate: 2026-12-18
+tags: [agents, engineering]
+stage: seedling
+---
+
+For about a day I ran an engineering team with no humans on it: a PM agent, backend, data and infra engineers, QA, a retro agent and an ops copilot, all running on [OpenClaw](https://docs.openclaw.ai) and a cron schedule. They opened **11 pull requests in about 24 hours**, and 5 were merged.
+
+What surprised me:
+
+- **The agents could code. They couldn't coordinate.** Letting every agent pick its own work caused collisions straight away. Making the PM the only one who dispatches work, with one locked owner per task, fixed it.
+- **“Done” needs evidence.** A ticket closed only with tests, commits, a QA pass and docs on file. Without that, “done” meant whatever the agent said.
+- **The process belongs in git.** Every lesson from the PM's watchdog loop went back into the team's config as a commit.
+
+It was a time-boxed experiment, and it left three PRs open. Still, it changed how I think about agent systems: the hard part is the operating model, not the model.
+
+The org chart, schedule and every PR are in the case study: [A software team made only of AI agents](/lab/ai-agent-team/).

@@ -1,0 +1,138 @@
+---
+// Concentric rings, one per scheduled loop. Each dot orbits at a speed
+// proportional to how often its loop runs (sped up so the fastest is visible).
+const loops = [
+  { label: 'PM watchdog', every: '3 min', minutes: 3 },
+  { label: 'Backlog grooming', every: '2 h', minutes: 120 },
+  { label: 'Sprint checkpoint', every: '4 h', minutes: 240 },
+  { label: 'Regression sweep', every: '12 h', minutes: 720 },
+  { label: 'Planning & retro', every: '24 h', minutes: 1440 },
+];
+// 3 min loop takes 2s per orbit; others scale with sqrt so they still visibly move.
+const dur = (m: number) => (2 * Math.sqrt(m / 3)).toFixed(1);
+const colors = ['var(--accent)', 'var(--blue)', '#8fb8ff', 'var(--lime)', 'var(--pink)'];
+---
+
+<figure class="cadence">
+  <div class="rings" aria-hidden="true">
+    {
+      loops.map((l, i) => (
+        <div class="ring" style={`--s:${30 + i * 17.5}%; --t:${dur(l.minutes)}s; --c:${colors[i]}`}>
+          <span class="dot" />
+        </div>
+      ))
+    }
+    <div class="core"><b>Cron</b><small>runs the team</small></div>
+  </div>
+  <ol class="list">
+    {
+      loops.map((l, i) => (
+        <li style={`--c:${colors[i]}`}>
+          <i />
+          <span>{l.label}</span>
+          <b>every {l.every}</b>
+        </li>
+      ))
+    }
+  </ol>
+</figure>
+
+<style>
+  .cadence {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 2rem;
+    margin: 2.5rem 0;
+    padding: clamp(1rem, 3vw, 2rem);
+    border-radius: var(--radius);
+    border: 1px solid var(--line);
+    background: var(--card);
+  }
+  .rings {
+    position: relative;
+    aspect-ratio: 1;
+    max-width: 380px;
+    width: 100%;
+    margin-inline: auto;
+  }
+  .ring {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: var(--s);
+    aspect-ratio: 1;
+    border: 1.5px dashed color-mix(in oklab, var(--ink) 25%, transparent);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    animation: orbit var(--t) linear infinite;
+  }
+  .dot {
+    position: absolute;
+    left: 50%;
+    top: -7px;
+    width: 14px;
+    height: 14px;
+    margin-left: -7px;
+    border-radius: 50%;
+    background: var(--c);
+    box-shadow: 0 0 0 4px color-mix(in oklab, var(--c) 25%, transparent);
+  }
+  @keyframes orbit {
+    to {
+      transform: translate(-50%, -50%) rotate(360deg);
+    }
+  }
+  .core {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 22%;
+    aspect-ratio: 1;
+    display: grid;
+    place-content: center;
+    text-align: center;
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--bg);
+  }
+  .core small {
+    font-family: var(--font-mono);
+    font-size: 0.55rem;
+    text-transform: uppercase;
+    opacity: 0.7;
+  }
+  .list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.2rem;
+  }
+  .list li {
+    display: grid;
+    grid-template-columns: 1rem 1fr auto;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.7rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .list i {
+    width: 0.8rem;
+    height: 0.8rem;
+    border-radius: 50%;
+    background: var(--c);
+  }
+  .list b {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--muted);
+  }
+  @media (max-width: 720px) {
+    .cadence {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

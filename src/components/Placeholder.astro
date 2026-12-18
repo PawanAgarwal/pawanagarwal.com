@@ -1,0 +1,45 @@
+---
+// Wraps sample text so it is obvious what still needs real content.
+// Usage: <Placeholder>Your bio here</Placeholder>  or  <Placeholder tag />
+interface Props {
+  tag?: boolean;
+}
+const { tag = false } = Astro.props;
+---
+
+{
+  tag ? (
+    <span class="ph-tag" title="Sample content: replace before launch">
+      Placeholder
+    </span>
+  ) : (
+    <span class="ph" title="Sample content: replace before launch">
+      <slot />
+    </span>
+  )
+}
+
+<style>
+  .ph {
+    background-image: linear-gradient(
+      transparent 62%,
+      color-mix(in oklab, var(--lime) 75%, transparent) 62%
+    );
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+  .ph-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.2rem 0.55rem;
+    border-radius: 999px;
+    background: repeating-linear-gradient(-45deg, #141414 0 5px, #2c2c2c 5px 10px);
+    color: var(--lime);
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    line-height: 1.4;
+    vertical-align: middle;
+  }
+</style>
