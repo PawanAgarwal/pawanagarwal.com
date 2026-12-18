@@ -1,345 +1,424 @@
 ---
+// About, laid out like Pawan's visual resume: headline numbers, career arc,
+// then each chapter with the diagram that explains it.
 import Base from '../layouts/Base.astro';
+import CareerTimeline from '../components/CareerTimeline.astro';
+import H1Diagrams from '../components/H1Diagrams.astro';
+import ProjectVisual from '../components/ProjectVisual.astro';
+import TalksList from '../components/TalksList.astro';
 import { SOCIALS } from '../consts';
 
-const timeline = [
-  { when: '2025 →', what: 'VP, AI: security AI agents', where: 'HackerOne' },
-  { when: '2020–25', what: 'Sr. Director of Engineering, AI Platform (Agentforce)', where: 'Salesforce' },
-  { when: '2016–20', what: 'Director of Engineering, Search', where: 'Salesforce' },
-  { when: '2010–16', what: 'Principal Lead SDE, Azure Data Factory & Azure ML', where: 'Microsoft' },
-  { when: '2002–10', what: 'Windows VPN & IPv6, Windows Phone 7 location', where: 'Microsoft' },
-  { when: '2001–02', what: 'Voicemail for Cisco IP phones', where: 'Cisco' },
+const tiles = [
+  { co: 'HackerOne', n: '30+', l: 'AI organisation engineers', s: 'built from zero, plus 3 managers', main: true },
+  { co: 'HackerOne', n: '3–4×', l: 'engineering throughput', s: 'across about 100 developers', main: true },
+  { co: 'HackerOne', n: '88%', l: 'accurate findings at launch', s: 'about 2× a model-only baseline', main: true },
+  { co: 'Salesforce', n: '100B+', l: 'predictions and generations', s: 'a day, across 5,000 models' },
+  { co: 'Salesforce', n: '$100M', l: 'in ACV influenced', s: 'by the AI platforms I owned' },
+  { co: 'Salesforce', n: '60+', l: 'engineers led', s: '4 sites across 3 countries' },
 ];
-const education = [
-  { what: 'MBA', where: 'Haas School of Business, UC Berkeley' },
-  { what: 'B.E., Computer Science', where: 'IIT Roorkee' },
-];
-// Drawn from the resume summary. Edit freely; these are in Claude's words.
-const principles = [
-  {
-    k: '01',
-    t: 'Zero to one, then scale',
-    d: 'Azure Data Factory, Azure ML and agentic pentesting all started as a blank page. Ship the smallest useful thing, then grow it.',
-  },
-  {
-    k: '02',
-    t: 'Latency is a feature',
-    d: 'If AI has to sit inside every request, it needs a budget: under 15 ms of overhead at 100k requests a second.',
-  },
-  {
-    k: '03',
-    t: 'Grow people, not just systems',
-    d: 'The work I’m proudest of is the careers I’ve helped build, from new graduates to the leaders now running teams.',
-  },
+
+const earlier = [
+  { when: 'Aug 2014 – Jan 2016', role: 'Principal Tech Lead, Azure Data Factory', where: 'Microsoft, Redmond', what: 'Led a six-engineer team through the service’s public preview and general availability.' },
+  { when: 'Nov 2010 – Aug 2014', role: 'Senior Software Development Manager, Azure Machine Learning', where: 'Microsoft, Redmond', what: 'Helped take the service from incubation to public preview; owned architecture for telemetry, high availability and fault tolerance.' },
+  { when: 'Mar 2008 – Nov 2010', role: 'Software Development Manager, Windows Phone', where: 'Microsoft, Redmond', what: 'Led the file system, kernel and location services platform for Windows Phone 7.' },
+  { when: 'Oct 2002 – Mar 2008', role: 'Software Development Manager, Windows Networking', where: 'Microsoft, Hyderabad', what: 'Owned VPN for Windows 7 and Windows Server 2008, including the SSTP and IKE tunnelling protocols.' },
+  { when: 'Jul 2001 – Oct 2002', role: 'Software Development Engineer', where: 'Cisco Systems, Bangalore', what: 'Owned the voicemail feature of Personal Assistant for Cisco IP phones.' },
 ];
 ---
 
 <Base
   title="About"
-  description="Pawan Agarwal is VP of AI at HackerOne, and previously led the AI platform under Salesforce Agentforce and helped launch Azure Data Factory and Azure ML."
+  description="Pawan Agarwal is Vice President of AI at HackerOne, building security AI agents, and previously led the AI platform behind Salesforce Einstein and Agentforce."
 >
-  <section class="container page">
-    <div class="intro-grid">
-      <div>
-        <p class="eyebrow" data-reveal>About</p>
-        <h1 class="title" data-reveal style="--i:1">Hi, I’m <em class="serif">Pawan.</em></h1>
+  <article class="container about">
+    <!-- Header -->
+    <header class="head">
+      <p class="eyebrow" data-reveal>About</p>
+      <h1 data-reveal style="--i:1">Pawan Agarwal</h1>
+      <p class="role" data-reveal style="--i:2">
+        Vice President of AI · Agentic AI Security · AI Red Teaming · AI Agent Governance
+      </p>
+      <p class="loc mono" data-reveal style="--i:3">
+        Bellevue, WA ·
+        <a href={SOCIALS[0].href} target="_blank" rel="noopener">LinkedIn ↗</a>
+      </p>
+      <p class="summary" data-reveal style="--i:4">
+        I build autonomous agents that probe enterprise systems for weaknesses, and the guardrails that keep those agents
+        in bounds. At HackerOne I built the AI organisation from zero and launched the security-testing agents behind H1
+        Agentic Pentest. Before that I led the 60+ engineer AI platform behind Salesforce Einstein and Agentforce.
+      </p>
+    </header>
+
+    <!-- Six numbers -->
+    <section class="sec">
+      <h2 class="h" data-reveal>The record in six numbers</h2>
+      <div class="tiles">
+        {
+          tiles.map((t, i) => (
+            <div class:list={['tile', { main: t.main }]} data-reveal style={`--i:${i % 3}`}>
+              <span class="co mono">{t.co}</span>
+              <span class="n">{t.n}</span>
+              <span class="l">{t.l}</span>
+              <span class="s">{t.s}</span>
+            </div>
+          ))
+        }
       </div>
-      <div class="portrait" data-reveal style="--i:2" data-tilt>
-        <div class="portrait-inner">
-          <span class="mono">Your photo here</span>
-          <span class="sticker">👋</span>
+    </section>
+
+    <!-- Career arc -->
+    <section class="sec">
+      <h2 class="h" data-reveal>Career arc</h2>
+      <div data-reveal><CareerTimeline /></div>
+      <p class="note">Thirteen years at Microsoft and nine at Salesforce came before HackerOne.</p>
+    </section>
+
+    <!-- HackerOne -->
+    <section class="sec">
+      <h2 class="h" data-reveal>HackerOne: building security agents from zero</h2>
+      <p class="job"><strong>Vice President of AI</strong> · June 2025 – present · Bellevue, WA</p>
+      <div data-reveal><H1Diagrams kind="milestones" /></div>
+      <ul class="pts">
+        <li>
+          <strong>Strategy.</strong> Defined the AI strategy with the executive team and led the organisation behind{' '}
+          <a href="/work/hackerone-agentic-pentest/">H1 Agentic Pentest</a> and the prompt-injection agent for AI red teaming.
+        </li>
+        <li>
+          <strong>Organisation.</strong> Built the AI organisation from zero to 30+ engineers and 3 managers, hiring staff
+          and principal talent from Amazon, Meta and Stanford, and co-defined the AI Engineer role and career path.
+        </li>
+        <li>
+          <strong>Operating model.</strong> Raised engineering throughput 3–4× across about 100 developers by leading the
+          shift to AI-native engineering.
+        </li>
+        <li>
+          <strong>Customers.</strong> Signed design partners in financial services and life sciences.
+        </li>
+      </ul>
+
+      <h3 class="h3">Agent security: enforced controls in place of prompt rules</h3>
+      <p class="body">
+        I took agentic testing into regulated enterprises, including global financial institutions, by replacing
+        prompt-level rules with five enforced controls.
+      </p>
+      <div data-reveal><H1Diagrams kind="controls" /></div>
+      <ul class="pts">
+        <li>
+          <strong>Governance and compliance.</strong> Achieved SOC 2 Type 1 for the agent platform (Type 2 in progress),
+          and developing an 18-factor security model for AI agents.
+        </li>
+        <li>
+          <strong>Assurance.</strong> Built the evaluation function behind the launch benchmarks: 2,000+ benchmark tests
+          and validation on 100+ real-world web applications.
+        </li>
+      </ul>
+      <div class="pair" data-reveal>
+        <div class="card"><ProjectVisual id="hackerone-agentic-pentest" /></div>
+        <p class="cap">
+          Source: <a href="https://www.hackerone.com/blog/agentic-ptaas-security-architecture" target="_blank" rel="noopener">HackerOne launch post</a>, January 2026.
+        </p>
+      </div>
+    </section>
+
+    <!-- Salesforce -->
+    <section class="sec">
+      <h2 class="h" data-reveal>Salesforce: the AI platform behind Einstein and Agentforce</h2>
+      <p class="job"><strong>Senior Director of Engineering, AI Platform</strong> · June 2020 – June 2025 · Bellevue, WA</p>
+      <div class="pair" data-reveal>
+        <div class="card"><ProjectVisual id="salesforce-agentforce-platform" /></div>
+      </div>
+      <ul class="pts">
+        <li>Led 60+ engineers across Seattle, San Francisco, Tel Aviv and India on the multi-tenant AI platform.</li>
+        <li>
+          Owned all four platforms: training, inference, reasoning engine and AI gateway. Together they directly
+          influenced $100M in Salesforce ACV.
+        </li>
+        <li>
+          Led forward-deployed engineering after the Agentforce launch, taking enterprise customers including ADP, Saks
+          Fifth Avenue, 1-800Accountant and Vivint from prototype to production.
+        </li>
+      </ul>
+      <p class="job">
+        <strong>Director of Engineering, Salesforce Search</strong> · Jan 2016 – June 2020 (promoted from Principal
+        Engineering Manager in 2017)
+      </p>
+      <ul class="pts">
+        <li>
+          Led 21 people across three teams and scaled the search query pipeline to 50,000 queries per second at under
+          20 ms across 15 data centres.
+        </li>
+      </ul>
+    </section>
+
+    <!-- Earlier -->
+    <section class="sec">
+      <h2 class="h" data-reveal>Microsoft and Cisco: earlier roles</h2>
+      <div class="table" role="table" data-reveal>
+        <div class="tr th" role="row">
+          <span role="columnheader">Dates</span><span role="columnheader">Role</span><span role="columnheader">What I owned</span>
         </div>
+        {
+          earlier.map((r) => (
+            <div class="tr" role="row">
+              <span class="mono when" role="cell">{r.when}</span>
+              <span role="cell">
+                <strong>{r.role}</strong>, {r.where}
+              </span>
+              <span role="cell">{r.what}</span>
+            </div>
+          ))
+        }
       </div>
-    </div>
+    </section>
 
-    <div class="bio prose-ish" data-reveal>
-      <p class="big">
-        I build AI agents and the platforms they run on. I’m VP of AI at HackerOne, where my team builds security agents
-        that find and verify real vulnerabilities.
-      </p>
-      <p>
-        Before that I spent almost ten years at Salesforce. First I rebuilt search for its largest customers, then I
-        led engineering for the AI platform under Agentforce: reasoning engines, RAG pipelines, an LLM gateway, and
-        inference at 100,000 requests a second. Before Salesforce I spent thirteen years at Microsoft, from VPN and IPv6
-        in Windows to taking Azure Data Factory and Azure Machine Learning from zero to one.
-      </p>
-      <p>
-        I studied computer science at IIT Roorkee and later did an MBA at Berkeley Haas. I care about the business as
-        much as the technology. Along the way I’ve led teams of 40+ engineers and managers, and I spend a lot of my time
-        helping people grow, from new developers to leaders. Outside work I judge FIRST Robotics Competition
-        district events, and travel when I can. That lives in <a href="/life/">Off the clock</a>.
-      </p>
-    </div>
-  </section>
+    <!-- Writing, speaking, recognition -->
+    <section class="sec" id="talks">
+      <h2 class="h" data-reveal>Writing, speaking and recognition</h2>
+      <TalksList />
+      <ul class="pts">
+        <li><strong>Podcast:</strong> Battery Ventures, The Real World of AI: “AI for Security, Security for AI.”</li>
+        <li>
+          <strong>Recognition:</strong> Salesforce “Exceptional” rating (under 2% of employees) and the “Einstein GOAT”
+          award two years running.
+        </li>
+        <li>
+          <strong>Volunteering:</strong> judge at FIRST Robotics Competition district events. More in{' '}
+          <a href="/life/">Off the clock</a>.
+        </li>
+      </ul>
+    </section>
 
-  <section class="container block">
-    <h2 class="h2" data-reveal>How I <em class="serif">work</em></h2>
-    <div class="principles">
-      {
-        principles.map((p, i) => (
-          <div class="principle" data-reveal style={`--i:${i}`}>
-            <span class="k mono">{p.k}</span>
-            <h3>{p.t}</h3>
-            <p>{p.d}</p>
-          </div>
-        ))
-      }
-    </div>
-  </section>
+    <!-- Education -->
+    <section class="sec">
+      <h2 class="h" data-reveal>Education</h2>
+      <ul class="pts">
+        <li><strong>MBA,</strong> Haas School of Business, University of California, Berkeley (2016)</li>
+        <li><strong>B.E., Computer Science,</strong> Indian Institute of Technology Roorkee (2001)</li>
+      </ul>
+    </section>
 
-  <section class="container block">
-    <h2 class="h2" data-reveal>The short <em class="serif">timeline</em></h2>
-    <ol class="timeline">
-      {
-        timeline.map((t, i) => (
-          <li data-reveal style={`--i:${i}`}>
-            <span class="when mono">{t.when}</span>
-            <span class="what">{t.what}</span>
-            <span class="where serif">{t.where}</span>
-          </li>
-        ))
-      }
-    </ol>
-    <ul class="edu" data-reveal>
-      {
-        education.map((e) => (
-          <li>
-            <span class="mono">Education</span>
-            <span class="what">{e.what}</span>
-            <span class="where serif">{e.where}</span>
-          </li>
-        ))
-      }
-    </ul>
-  </section>
-
-  <section class="container block" id="talks">
-    <h2 class="h2" data-reveal>Talks <em class="serif">&amp; press</em></h2>
-    <p class="talks-note" data-reveal>
-      Forbes, AWS re:Invent, NVIDIA GTC and more.
-      <a href="/work/#talks" class="link-arrow">See them all with my work <span aria-hidden="true">→</span></a>
-    </p>
-  </section>
-
-  <section class="container block">
-    <div class="contact" data-reveal>
-      <h2 class="h2">Get in <em class="serif">touch</em></h2>
-      <p>The best way to reach me is a message on LinkedIn. I read everything, even if I’m slow to reply.</p>
+    <section class="sec contact" data-reveal>
+      <h2 class="h">Get in touch</h2>
+      <p>The best way to reach me is a message on LinkedIn.</p>
       <div class="links">
         {
           SOCIALS.map((s) => (
-            <a class="btn" href={s.href} target="_blank" rel="noopener" data-magnetic>
+            <a class="btn" href={s.href} target="_blank" rel="noopener">
               {s.label} <span aria-hidden="true">↗</span>
             </a>
           ))
         }
       </div>
-    </div>
-  </section>
+    </section>
+  </article>
 </Base>
 
 <style>
-  .page {
-    padding-top: clamp(8rem, 16vw, 12rem);
+  .about {
+    max-width: 1040px;
+    padding-top: clamp(7.5rem, 14vw, 10rem);
+    padding-bottom: clamp(3rem, 6vw, 5rem);
   }
-  .intro-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
-    align-items: end;
-    gap: clamp(2rem, 5vw, 4rem);
+  h1 {
+    margin-top: 0.8rem;
+    font-size: clamp(2.8rem, 1.2rem + 5vw, 5.6rem);
+    line-height: 0.95;
+    letter-spacing: -0.045em;
   }
-  .title {
-    margin-top: 1.2rem;
-    font-size: clamp(3.4rem, 1rem + 10vw, 10rem);
-    line-height: 0.86;
-    letter-spacing: -0.05em;
-  }
-  .title em {
-    display: block;
-    font-weight: 400;
+  .role {
+    margin: 1rem 0 0;
+    font-size: clamp(1rem, 0.95rem + 0.4vw, 1.25rem);
+    font-weight: 650;
     color: var(--accent);
   }
-  .portrait {
-    border-radius: 999px 999px var(--radius) var(--radius);
-    overflow: hidden;
-    transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
-    transition: transform 0.6s var(--ease-out), opacity 0.9s var(--ease-out);
+  .loc {
+    margin: 0.6rem 0 0;
+    font-size: 0.82rem;
+    color: var(--muted);
   }
-  .portrait-inner {
-    position: relative;
-    aspect-ratio: 3 / 4;
-    display: grid;
-    place-items: center;
-    background:
-      repeating-linear-gradient(-45deg, transparent 0 14px, rgb(20 20 20 / 0.06) 14px 28px),
-      var(--lime);
-    color: #141414;
+  .loc a {
+    color: var(--ink);
   }
-  .sticker {
-    position: absolute;
-    right: 12%;
-    bottom: 10%;
-    font-size: 3rem;
-    animation: wave 2.4s ease-in-out infinite;
-    transform-origin: 70% 70%;
-  }
-  @keyframes wave {
-    0%, 60%, 100% { transform: rotate(0); }
-    10%, 30% { transform: rotate(14deg); }
-    20%, 40% { transform: rotate(-8deg); }
-  }
-
-  .bio {
+  .summary {
     max-width: 62ch;
-    margin-top: clamp(3rem, 7vw, 5rem);
-    font-size: clamp(1.05rem, 1rem + 0.3vw, 1.2rem);
-    line-height: 1.7;
+    margin: 1.6rem 0 0;
+    font-size: clamp(1.1rem, 1rem + 0.4vw, 1.3rem);
+    line-height: 1.55;
     color: var(--ink-2);
   }
-  .bio .big {
-    font-size: clamp(1.4rem, 1rem + 1.4vw, 2.2rem);
-    line-height: 1.25;
+  .sec {
+    margin-top: clamp(3.5rem, 7vw, 5.5rem);
+  }
+  .h {
+    margin-bottom: 1.4rem;
+    font-size: clamp(1.6rem, 1.1rem + 1.5vw, 2.3rem);
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+  }
+  .h3 {
+    margin: 2.6rem 0 0.6rem;
+    font-size: clamp(1.25rem, 1rem + 0.8vw, 1.6rem);
     letter-spacing: -0.02em;
+  }
+  .job {
+    margin: 0 0 1.2rem;
+    color: var(--ink-2);
+  }
+  .body {
+    max-width: 70ch;
+    margin: 0 0 1.2rem;
+    color: var(--ink-2);
+  }
+  .pts + .job {
+    margin-top: 2rem;
+  }
+  .note {
+    margin: 0.9rem 0 0;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+  .pts {
+    max-width: 75ch;
+    margin: 1.4rem 0 0;
+    padding-left: 1.1rem;
+    display: grid;
+    gap: 0.7rem;
+    color: var(--ink-2);
+  }
+  .pts li::marker {
+    color: var(--accent);
+  }
+  .pts strong,
+  .job strong {
     color: var(--ink);
-    font-weight: 500;
+  }
+  .pts a,
+  .cap a,
+  .contact a:not(.btn) {
+    color: var(--accent);
   }
 
-  .block {
-    padding-top: clamp(5rem, 11vw, 9rem);
-  }
-  .h2 {
-    font-size: clamp(2.4rem, 1.2rem + 5vw, 5.5rem);
-    margin-bottom: clamp(2rem, 4vw, 3.5rem);
-  }
-  .h2 em {
-    font-weight: 400;
-  }
-  .principles {
+  .tiles {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1rem;
+    gap: 0.9rem;
   }
-  .principle {
-    padding: 1.8rem;
-    border-radius: var(--radius);
+  .tile {
+    position: relative;
+    display: grid;
+    gap: 0.2rem;
+    padding: 1.2rem 1.2rem 1.2rem 1.6rem;
     border: 1px solid var(--line);
+    border-radius: 12px;
     background: var(--card);
-    transition: transform 0.5s var(--ease-spring), background-color 0.3s, opacity 0.9s var(--ease-out);
   }
-  .principle:hover {
-    transform: translateY(-6px) rotate(-1deg);
+  .tile::before {
+    content: '';
+    position: absolute;
+    left: 0.7rem;
+    top: 1.1rem;
+    bottom: 1.1rem;
+    width: 3px;
+    border-radius: 2px;
     background: var(--accent);
-    color: var(--accent-ink);
+    opacity: 0.45;
   }
-  .principle .k {
+  .tile.main::before {
+    opacity: 1;
+  }
+  .tile .co {
+    font-size: 0.72rem;
     color: var(--muted);
   }
-  .principle:hover .k {
-    color: inherit;
+  .tile .n {
+    margin-top: 0.3rem;
+    font-size: clamp(1.9rem, 1.3rem + 1.6vw, 2.5rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
   }
-  .principle h3 {
-    margin: 2.5rem 0 0.8rem;
-    font-size: clamp(1.5rem, 1.2rem + 1vw, 2.1rem);
+  .tile .l {
+    font-weight: 600;
   }
-  .principle p {
-    margin: 0;
+  .tile .s {
+    font-size: 0.88rem;
+    color: var(--muted);
   }
 
-  .timeline {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    border-bottom: 1px solid var(--line);
+  .pair {
+    margin-top: 1.6rem;
   }
-  .timeline li {
-    display: grid;
-    grid-template-columns: 9rem 1fr auto;
-    align-items: baseline;
-    gap: 1.5rem;
-    padding: 1.4rem 0;
+  .card {
+    max-width: 720px;
+    padding: 0.6rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--card);
+  }
+  .cap {
+    margin: 0.6rem 0 0;
+    font-size: 0.88rem;
+    color: var(--muted);
+  }
+
+  .table {
     border-top: 1px solid var(--line);
-    transition: padding 0.5s var(--ease-out), opacity 0.9s var(--ease-out), transform 0.9s var(--ease-out);
   }
-  .timeline li:hover {
-    padding-left: 1rem;
+  .tr {
+    display: grid;
+    grid-template-columns: 11rem minmax(0, 1.2fr) minmax(0, 1.4fr);
+    gap: 1.2rem;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--line);
+    color: var(--ink-2);
+  }
+  .th {
+    font-size: 0.78rem;
+    font-weight: 650;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .tr strong {
+    color: var(--ink);
   }
   .when {
+    font-size: 0.8rem;
     color: var(--muted);
-  }
-  .edu {
-    list-style: none;
-    margin: 2rem 0 0;
-    padding: 0;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 1rem;
-  }
-  .edu li {
-    display: grid;
-    gap: 0.3rem;
-    padding: 1.4rem;
-    border-radius: var(--radius);
-    background: var(--bg-2);
-  }
-  .edu .mono {
-    color: var(--muted);
-  }
-  @media (max-width: 640px) {
-    .edu {
-      grid-template-columns: 1fr;
-    }
-  }
-  .what {
-    font-size: clamp(1.2rem, 1rem + 0.8vw, 1.7rem);
-    font-weight: 650;
-    letter-spacing: -0.02em;
-  }
-  .where {
-    font-size: 1.25rem;
-    color: var(--muted);
-  }
-
-  .talks-note {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem 1rem;
-    align-items: baseline;
-    margin: -0.5rem 0 0;
-    font-size: 1.15rem;
-    color: var(--ink-2);
+    padding-top: 0.15rem;
   }
 
   .contact {
-    padding: clamp(2rem, 6vw, 5rem);
-    border-radius: calc(var(--radius) + 10px);
-    background: var(--bg-2);
-    text-align: center;
+    padding: clamp(1.8rem, 4vw, 3rem);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--card);
   }
   .contact p {
-    max-width: 46ch;
-    margin: -1rem auto 2rem;
+    margin: -0.4rem 0 1.4rem;
     color: var(--ink-2);
   }
   .links {
     display: flex;
     flex-wrap: wrap;
-    justify-content: center;
     gap: 0.8rem;
   }
 
   @media (max-width: 860px) {
-    .intro-grid {
-      grid-template-columns: 1fr;
+    .tiles {
+      grid-template-columns: 1fr 1fr;
     }
-    .portrait {
-      max-width: 320px;
-    }
-    .principles {
-      grid-template-columns: 1fr;
-    }
-    .timeline li {
+    .tr {
       grid-template-columns: 1fr;
       gap: 0.3rem;
+    }
+    .th {
+      display: none;
+    }
+  }
+  @media (max-width: 480px) {
+    .tiles {
+      grid-template-columns: 1fr;
     }
   }
 </style>

@@ -1,12 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
-import DotField from '../components/DotField.astro';
-import HeroName from '../components/HeroName.astro';
-import Marquee from '../components/Marquee.astro';
 import WorkCard from '../components/WorkCard.astro';
 import PostRow from '../components/PostRow.astro';
 import Placeholder from '../components/Placeholder.astro';
-import SpinBadge from '../components/SpinBadge.astro';
 import AsSeenIn from '../components/AsSeenIn.astro';
 import FeaturedWriting from '../components/FeaturedWriting.astro';
 import LifeCard from '../components/LifeCard.astro';
@@ -16,73 +12,58 @@ const allWork = await getWork();
 const work = allWork.filter((p) => p.data.kind === 'career').slice(0, 3);
 const lab = allWork.filter((p) => p.data.kind === 'lab');
 const featured = await getFeatured();
-const life = (await getLife()).slice(0, 3);
 const headline = featured[0];
-// The garden list skips what is already featured above it.
+const life = (await getLife()).slice(0, 3);
+// The notes list skips what is already featured above it.
 const posts = (await getPosts()).filter((p) => p.data.featured === undefined).slice(0, 4);
+
+const numbers = [
+  { n: '25', label: 'years building software', note: 'Cisco, Microsoft, Salesforce, HackerOne' },
+  { n: '60+', label: 'engineers led', note: 'Salesforce AI Platform, 4 sites' },
+  { n: '100B+', label: 'AI predictions a day', note: 'on the platform behind Agentforce' },
+  { n: '88%', label: 'accurate findings', note: 'H1 Agentic Pentest at launch' },
+];
 ---
 
 <Base>
-  <!-- HERO -->
-  <section class="hero">
-    <DotField />
-    <div class="container hero-inner">
-      {
-        headline && (
-          <a
-            href={headline.data.external ?? `/blog/${headline.id}/`}
-            class="news"
-            data-reveal
-            {...(headline.data.external ? { target: '_blank', rel: 'noopener' } : {})}
-          >
-            <span class="news-tag mono">New in {headline.data.source ?? 'writing'}</span>
-            <span class="news-title">{headline.data.title}</span>
-            <span aria-hidden="true">↗</span>
-          </a>
-        )
-      }
-      <p class="eyebrow intro" data-reveal>VP of AI at HackerOne · Bellevue, WA</p>
-      <div class="name-row">
-        <HeroName lines={['Pawan', 'Agarwal']} />
-        <div class="badge-wrap" data-reveal style="--i:4">
-          <SpinBadge text="Builder · Writer · Tinkerer · Say hi · " center="✺" />
-        </div>
-      </div>
-      <div class="hero-foot">
-        <p class="tagline" data-reveal style="--i:6">
-          I build AI agents and the platforms under them{' '}
-          <em class="serif">(and write about what it takes to ship them).</em>
-        </p>
-        <div class="hero-cta" data-reveal style="--i:8">
-          <a href="/work/" class="btn" data-magnetic>See the work <span aria-hidden="true">↘</span></a>
-          <a href="/blog/" class="link-arrow">Read the notes <span aria-hidden="true">→</span></a>
-        </div>
-      </div>
-      <a href="#work" class="scroll-hint" aria-label="Scroll to selected work">
-        <span class="mono">Scroll</span>
-        <span class="scroll-line" aria-hidden="true"></span>
-      </a>
+  <!-- HERO: calm and direct -->
+  <section class="container hero">
+    {
+      headline && (
+        <a
+          href={headline.data.external ?? `/blog/${headline.id}/`}
+          class="news"
+          data-reveal
+          {...(headline.data.external ? { target: '_blank', rel: 'noopener' } : {})}
+        >
+          <span class="news-tag mono">New in {headline.data.source ?? 'writing'}</span>
+          <span class="news-title">{headline.data.title}</span>
+          <span aria-hidden="true">↗</span>
+        </a>
+      )
+    }
+    <h1 data-reveal style="--i:1">Pawan Agarwal</h1>
+    <p class="role" data-reveal style="--i:2">
+      Vice President of AI at HackerOne · Agentic AI security, AI red teaming and agent governance
+    </p>
+    <p class="lede" data-reveal style="--i:3">
+      I build autonomous agents that probe enterprise systems for weaknesses, and the guardrails that keep those agents
+      in bounds. Before HackerOne I led the 60+ engineer AI platform behind Salesforce Einstein and Agentforce.
+    </p>
+    <div class="hero-cta" data-reveal style="--i:4">
+      <a href="/work/" class="btn">See the work</a>
+      <a href="/about/" class="link-arrow">About me <span aria-hidden="true">→</span></a>
     </div>
   </section>
-
-  <Marquee items={['Agentic AI', 'Security agents', 'ML platforms', 'Search at scale', 'Building teams']} tone="accent" />
 
   <!-- NUMBERS -->
   <section class="container numbers" aria-label="Career in numbers">
     {
-      [
-        { n: 25, suffix: '', label: 'years shipping software', note: 'since 2001' },
-        { n: 40, suffix: '+', label: 'engineers in the teams I lead', note: 'across several orgs' },
-        { n: 100, suffix: 'k', label: 'requests per second', note: 'Salesforce AI inference' },
-        { n: 200, suffix: 'k', label: 'enterprise tenants on one search stack', note: 'Salesforce Search' },
-      ].map((s, i) => (
+      numbers.map((s, i) => (
         <div class="num" data-reveal style={`--i:${i}`}>
-          <span class="big-n" data-count={s.n}>
-            {s.n}
-            {s.suffix}
-          </span>
+          <span class="big-n">{s.n}</span>
           <span class="n-label">{s.label}</span>
-          <span class="n-note serif">{s.note}</span>
+          <span class="n-note">{s.note}</span>
         </div>
       ))
     }
@@ -95,11 +76,9 @@ const posts = (await getPosts()).filter((p) => p.data.featured === undefined).sl
     <div class="block-head">
       <div>
         <p class="eyebrow" data-reveal>Selected work</p>
-        <h2 class="section-title" data-reveal style="--i:1">
-          Things I’ve <em class="serif">made</em>
-        </h2>
+        <h2 class="section-title" data-reveal style="--i:1">What I’ve led</h2>
       </div>
-      <a href="/work/" class="link-arrow" data-reveal style="--i:2">All projects <span aria-hidden="true">→</span></a>
+      <a href="/work/" class="link-arrow" data-reveal style="--i:2">All work and talks <span aria-hidden="true">→</span></a>
     </div>
     <div class="work-grid">
       {work.map((p, i) => <WorkCard project={p} index={i} size={i === 0 ? 'large' : 'small'} />)}
@@ -111,9 +90,7 @@ const posts = (await getPosts()).filter((p) => p.data.featured === undefined).sl
     <div class="block-head">
       <div>
         <p class="eyebrow" data-reveal>Featured writing</p>
-        <h2 class="section-title" data-reveal style="--i:1">
-          Ideas, <em class="serif">in print</em>
-        </h2>
+        <h2 class="section-title" data-reveal style="--i:1">Ideas in print</h2>
       </div>
       <a href="/blog/" class="link-arrow" data-reveal style="--i:2">All writing <span aria-hidden="true">→</span></a>
     </div>
@@ -125,9 +102,7 @@ const posts = (await getPosts()).filter((p) => p.data.featured === undefined).sl
     <div class="block-head">
       <div>
         <p class="eyebrow" data-reveal>From the lab</p>
-        <h2 class="section-title" data-reveal style="--i:1">
-          Side <em class="serif">projects</em>
-        </h2>
+        <h2 class="section-title" data-reveal style="--i:1">Side projects</h2>
       </div>
       <a href="/lab/" class="link-arrow" data-reveal style="--i:2">Visit the lab <span aria-hidden="true">→</span></a>
     </div>
@@ -141,23 +116,23 @@ const posts = (await getPosts()).filter((p) => p.data.featured === undefined).sl
     <div class="now-card" data-reveal>
       <div class="now-left">
         <p class="eyebrow">Now</p>
-        <h2>What I’m up to <em class="serif">these days</em></h2>
+        <h2>What I’m working on</h2>
         <p class="mono updated">Updated December 2026</p>
       </div>
       <ul class="now-list">
-        <li data-reveal style="--i:1">
+        <li>
           <span class="k mono">Building</span>
           <span>Security AI agents at HackerOne that find and verify real vulnerabilities.</span>
         </li>
-        <li data-reveal style="--i:2">
+        <li>
           <span class="k mono">Writing</span>
-          <span>This site: notes on taking agents from demo to production.</span>
+          <span>Notes on taking agents from demo to production.</span>
         </li>
-        <li data-reveal style="--i:3">
+        <li>
           <span class="k mono">Reading</span>
           <span><Placeholder>A book or paper that’s on your desk.</Placeholder></span>
         </li>
-        <li data-reveal style="--i:4">
+        <li>
           <span class="k mono">Open to</span>
           <span><Placeholder>Advising, collaborations, speaking… or nothing.</Placeholder></span>
         </li>
@@ -165,21 +140,15 @@ const posts = (await getPosts()).filter((p) => p.data.featured === undefined).sl
     </div>
   </section>
 
-  <!-- WRITING -->
+  <!-- MORE WRITING -->
   <section class="container block">
     <div class="block-head">
       <div>
-        <p class="eyebrow" data-reveal>From the garden</p>
-        <h2 class="section-title" data-reveal style="--i:1">
-          More notes &amp; <em class="serif">essays</em>
-        </h2>
+        <p class="eyebrow" data-reveal>Recent notes</p>
+        <h2 class="section-title" data-reveal style="--i:1">More notes and essays</h2>
       </div>
       <a href="/blog/" class="link-arrow" data-reveal style="--i:2">Everything I’ve written <span aria-hidden="true">→</span></a>
     </div>
-    <p class="garden-note" data-reveal>
-      Posts grow in public. Each one is marked as a <span class="pill">🌱 Seedling</span>,
-      <span class="pill">🌿 Budding</span> or <span class="pill">🌳 Evergreen</span> so you know how finished it is.
-    </p>
     <div class="posts">
       {posts.map((post, i) => <PostRow post={post} index={i} />)}
     </div>
@@ -208,91 +177,35 @@ const posts = (await getPosts()).filter((p) => p.data.featured === undefined).sl
   }
 </Base>
 
-<script>
-  // Count the big numbers up from zero when they scroll into view.
-  function initCounters() {
-    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const els = document.querySelectorAll<HTMLElement>('[data-count]');
-    if (calm || !els.length) return;
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) {
-          if (!e.isIntersecting) continue;
-          io.unobserve(e.target);
-          const el = e.target as HTMLElement;
-          const target = Number(el.dataset.count);
-          const suffix = el.textContent!.trim().replace(/^[0-9]+/, '');
-          const start = performance.now();
-          const step = (now: number) => {
-            const t = Math.min(1, (now - start) / 1400);
-            const eased = 1 - Math.pow(1 - t, 4);
-            el.textContent = `${Math.round(target * eased)}${suffix}`;
-            if (t < 1) requestAnimationFrame(step);
-          };
-          requestAnimationFrame(step);
-        }
-      },
-      { threshold: 0.6 },
-    );
-    els.forEach((el) => io.observe(el));
-  }
-  document.addEventListener('astro:page-load', initCounters);
-</script>
-
 <style>
-  .offclock {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-    gap: clamp(2rem, 5vw, 4rem);
-    align-items: center;
-  }
-  .off-text {
-    margin: 0.8rem 0 0;
-    font-size: 1.15rem;
-    color: var(--ink-2);
-  }
-  .off-row {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1.5rem;
-  }
-  @media (max-width: 900px) {
-    .offclock {
-      grid-template-columns: 1fr;
-    }
-    .off-row {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
+  .hero {
+    padding-top: clamp(8rem, 16vw, 11rem);
+    padding-bottom: clamp(2.5rem, 5vw, 4rem);
   }
   .news {
-    justify-self: start;
-    width: fit-content;
     display: inline-flex;
     align-items: center;
     gap: 0.75rem;
     max-width: 100%;
-    margin-bottom: 1.4rem;
-    padding: 0.35rem 1rem 0.35rem 0.35rem;
+    margin-bottom: 2rem;
+    padding: 0.3rem 1rem 0.3rem 0.3rem;
     border: 1px solid var(--line);
     border-radius: 99px;
-    background: color-mix(in srgb, var(--card) 85%, transparent);
-    backdrop-filter: blur(6px);
+    background: var(--card);
     color: var(--ink);
-    text-decoration: none;
-    font-size: 0.95rem;
-    transition: border-color 0.3s, transform 0.4s var(--ease-out);
+    font-size: 0.92rem;
+    transition: border-color 0.25s ease;
   }
   .news:hover {
     border-color: var(--accent);
-    transform: translateY(-2px);
   }
   .news-tag {
     flex: none;
-    padding: 0.35rem 0.7rem;
+    padding: 0.3rem 0.65rem;
     border-radius: 99px;
     background: var(--accent);
     color: var(--accent-ink);
-    font-size: 0.7rem;
+    font-size: 0.68rem;
     font-weight: 600;
     letter-spacing: 0.06em;
     text-transform: uppercase;
@@ -303,112 +216,83 @@ const posts = (await getPosts()).filter((p) => p.data.featured === undefined).sl
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-
-  .hero {
-    position: relative;
-    min-height: 100svh;
-    display: flex;
-    align-items: stretch;
-    overflow: hidden;
+  h1 {
+    font-size: clamp(3rem, 1.2rem + 6.5vw, 6.8rem);
+    line-height: 0.95;
+    letter-spacing: -0.045em;
   }
-  .hero-inner {
-    position: relative;
-    z-index: 1;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    gap: clamp(1.2rem, 3vw, 2.4rem);
-    padding-top: 8rem;
-    padding-bottom: clamp(3rem, 8vh, 6rem);
-    pointer-events: none;
+  .role {
+    margin: 1.2rem 0 0;
+    font-size: clamp(1.05rem, 0.95rem + 0.5vw, 1.35rem);
+    font-weight: 600;
+    color: var(--accent);
   }
-  .hero-inner :global(a),
-  .hero-inner :global(button) {
-    pointer-events: auto;
-  }
-  .name-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 2rem;
-  }
-  .badge-wrap {
-    flex: none;
-    margin-right: clamp(0rem, 4vw, 4rem);
-    transform: translateY(-20%);
-  }
-  .hero-foot {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 2rem;
-  }
-  .tagline {
-    margin: 0;
-    max-width: 30ch;
-    font-size: clamp(1.3rem, 1rem + 1.2vw, 2rem);
-    line-height: 1.2;
-    font-weight: 500;
-    letter-spacing: -0.02em;
-  }
-  .tagline em {
-    color: var(--muted);
+  .lede {
+    max-width: 60ch;
+    margin: 1.2rem 0 0;
+    font-size: clamp(1.1rem, 1rem + 0.45vw, 1.35rem);
+    line-height: 1.5;
+    color: var(--ink-2);
   }
   .hero-cta {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 1.6rem;
+    gap: 1.5rem;
+    margin-top: 2.2rem;
   }
-  .scroll-hint {
-    position: absolute;
-    right: var(--gutter);
-    top: 50%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.8rem;
-    writing-mode: vertical-rl;
+
+  .numbers {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+  .num {
+    display: grid;
+    align-content: start;
+    gap: 0.35rem;
+    padding: clamp(1.4rem, 3vw, 2.2rem) clamp(1rem, 2vw, 1.6rem);
+    border-left: 1px solid var(--line);
+  }
+  .num:first-child {
+    border-left: 0;
+    padding-left: 0;
+  }
+  .big-n {
+    font-size: clamp(2.2rem, 1.4rem + 2.6vw, 3.6rem);
+    font-weight: 750;
+    letter-spacing: -0.04em;
+    line-height: 1;
+  }
+  .n-label {
+    font-weight: 600;
+  }
+  .n-note {
+    font-size: 0.88rem;
     color: var(--muted);
-  }
-  .scroll-line {
-    width: 1px;
-    height: 5rem;
-    background: linear-gradient(var(--ink) 50%, var(--line) 50%) 0 0 / 100% 200%;
-    animation: scroll-line 2s var(--ease-out) infinite;
-  }
-  @keyframes scroll-line {
-    from {
-      background-position: 0 100%;
-    }
-    to {
-      background-position: 0 -100%;
-    }
   }
 
   .block {
-    padding-top: clamp(5rem, 12vw, 10rem);
+    padding-top: clamp(4.5rem, 9vw, 7.5rem);
   }
   .block-head {
     display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
     justify-content: space-between;
+    align-items: end;
     gap: 1.5rem;
-    margin-bottom: clamp(2rem, 5vw, 4rem);
+    margin-bottom: clamp(1.6rem, 3vw, 2.4rem);
   }
-  .block-head h2 {
-    margin-top: 1rem;
+  .section-title {
+    margin-top: 0.6rem;
+    font-size: clamp(2rem, 1.3rem + 2.4vw, 3.4rem);
+    letter-spacing: -0.035em;
+    line-height: 1;
   }
-  .section-title em {
-    font-weight: 400;
-    letter-spacing: -0.03em;
-  }
-
   .work-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: clamp(1rem, 2.5vw, 2rem);
+    gap: clamp(1rem, 2vw, 1.6rem);
   }
   .work-grid > :global(.large) {
     grid-column: 1 / -1;
@@ -416,68 +300,27 @@ const posts = (await getPosts()).filter((p) => p.data.featured === undefined).sl
   .lab-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: clamp(1rem, 2.5vw, 2rem);
+    gap: clamp(1rem, 2vw, 1.6rem);
   }
 
-  .numbers {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    margin-top: clamp(4rem, 9vw, 7rem);
-  }
-  .num {
-    display: grid;
-    align-content: start;
-    gap: 0.3rem;
-    padding: 1.6rem 1.2rem 1.8rem;
-    border-top: 1px solid var(--line);
-    border-bottom: 1px solid var(--line);
-  }
-  .num + .num {
-    border-left: 1px solid var(--line);
-  }
-  .big-n {
-    font-size: clamp(3rem, 1.6rem + 4.5vw, 6.5rem);
-    font-weight: 800;
-    line-height: 0.9;
-    letter-spacing: -0.05em;
-    font-variant-numeric: tabular-nums;
-  }
-  .num:nth-child(odd) .big-n {
-    color: var(--accent);
-  }
-  .n-label {
-    font-weight: 600;
-    line-height: 1.2;
-  }
-  .n-note {
-    color: var(--muted);
-    font-size: 1.05rem;
-  }
   .now-card {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
-    gap: clamp(2rem, 5vw, 5rem);
-    padding: clamp(1.8rem, 5vw, 4rem);
-    border-radius: calc(var(--radius) + 10px);
-    background: var(--blue);
-    color: #f3f0e8;
-  }
-  .now-card :global(.eyebrow) {
-    color: rgb(243 240 232 / 0.7);
-  }
-  .now-card :global(.eyebrow)::before {
-    background: var(--lime);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+    gap: clamp(2rem, 5vw, 4rem);
+    padding: clamp(1.8rem, 4vw, 3rem);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--card);
   }
   .now-card h2 {
-    margin-top: 1rem;
-    font-size: clamp(2.2rem, 1.4rem + 3.2vw, 4.4rem);
-  }
-  .now-card h2 em {
-    font-weight: 400;
+    margin-top: 0.8rem;
+    font-size: clamp(1.8rem, 1.2rem + 1.8vw, 2.6rem);
+    letter-spacing: -0.03em;
   }
   .updated {
-    margin-top: 1.5rem;
-    color: rgb(243 240 232 / 0.6);
+    margin-top: 1rem;
+    font-size: 0.78rem;
+    color: var(--muted);
   }
   .now-list {
     list-style: none;
@@ -488,36 +331,50 @@ const posts = (await getPosts()).filter((p) => p.data.featured === undefined).sl
   }
   .now-list li {
     display: grid;
-    grid-template-columns: 7.5rem 1fr;
+    grid-template-columns: 7rem 1fr;
     gap: 1rem;
-    padding: 1.1rem 0;
-    border-top: 1px solid rgb(243 240 232 / 0.2);
-    font-size: clamp(1.05rem, 1rem + 0.4vw, 1.3rem);
+    padding: 0.95rem 0;
+    border-top: 1px solid var(--line);
+  }
+  .now-list li:first-child {
+    border-top: 0;
   }
   .now-list .k {
-    color: var(--lime);
-    padding-top: 0.25rem;
-  }
-  .now-card :global(.ph) {
-    background-image: linear-gradient(transparent 62%, rgb(201 245 96 / 0.35) 62%);
-  }
-
-  .garden-note {
-    max-width: 62ch;
-    margin: -1.5rem 0 2rem;
-    color: var(--muted);
-    line-height: 2;
+    color: var(--accent);
+    font-size: 0.8rem;
+    padding-top: 0.2rem;
   }
   .posts {
     border-bottom: 1px solid var(--line);
   }
 
+  .offclock {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: clamp(2rem, 5vw, 4rem);
+    align-items: center;
+  }
+  .off-text {
+    margin: 0.8rem 0 0;
+    font-size: 1.1rem;
+    color: var(--ink-2);
+  }
+  .off-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+
+  @media (max-width: 960px) {
+    .lab-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
   @media (max-width: 860px) {
     .work-grid,
-    .lab-grid {
-      grid-template-columns: 1fr;
-    }
-    .now-card {
+    .lab-grid,
+    .now-card,
+    .offclock {
       grid-template-columns: 1fr;
     }
     .numbers {
@@ -525,27 +382,17 @@ const posts = (await getPosts()).filter((p) => p.data.featured === undefined).sl
     }
     .num:nth-child(3) {
       border-left: 0;
+      padding-left: 0;
     }
     .num:nth-child(n + 3) {
-      border-top: 0;
+      border-top: 1px solid var(--line);
     }
-    .scroll-hint {
-      display: none;
+    .off-row {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-    .hero {
-      min-height: 88svh;
-    }
-  }
-  @media (max-width: 640px) {
-    .name-row {
-      position: relative;
-    }
-    .badge-wrap {
-      position: absolute;
-      right: -0.5rem;
-      top: -7.5rem;
-      transform: scale(0.75);
-      margin: 0;
+    .block-head {
+      flex-direction: column;
+      align-items: start;
     }
   }
   @media (max-width: 520px) {

@@ -157,8 +157,11 @@ const isActive = (href: string) => path === href || path.startsWith(href);
     font-weight: 400;
     font-size: 1.12em;
   }
-  .nav-link:hover .nav-text {
-    transform: translateY(calc(-100% - 0.55rem));
+  .nav-link:hover {
+    background: var(--bg-2);
+  }
+  .nav-text::after {
+    display: none;
   }
   .nav-link.active {
     background: var(--ink);

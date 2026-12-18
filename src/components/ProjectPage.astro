@@ -4,6 +4,7 @@ import type { CollectionEntry } from 'astro:content';
 import { render } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import Placeholder from './Placeholder.astro';
+import ProjectVisual from './ProjectVisual.astro';
 import '../styles/prose.css';
 
 interface Props {
@@ -46,10 +47,8 @@ const backLabel = project.data.kind === 'lab' ? 'All lab projects' : 'All work';
     </header>
 
     <div class="container">
-      <div class="hero-art" transition:name={`work-art-${project.id}`}>
-        <span class="b1" aria-hidden="true"></span><span class="b2" aria-hidden="true"></span><span
-          class="ring"
-          aria-hidden="true"></span>
+      <div class="hero-art">
+        <div class="visual"><ProjectVisual id={project.id} /></div>
         {
           stats.length > 0 && (
             <dl class="stats">
@@ -72,7 +71,7 @@ const backLabel = project.data.kind === 'lab' ? 'All lab projects' : 'All work';
     </div>
 
     <div class="container">
-      <a href={`${base}${nextProject.id}/`} class="next" style={`--n:${nextProject.data.color}`} data-cursor="Next">
+      <a href={`${base}${nextProject.id}/`} class="next" style={`--n:${nextProject.data.color}`}>
         <span class="mono">Next project</span>
         <span class="next-title">{nextProject.data.title}</span>
       </a>
@@ -89,15 +88,16 @@ const backLabel = project.data.kind === 'lab' ? 'All lab projects' : 'All work';
     margin-bottom: 2.5rem;
   }
   h1 {
-    font-size: clamp(3.2rem, 1rem + 10vw, 10rem);
-    line-height: 0.86;
-    letter-spacing: -0.05em;
+    max-width: 18ch;
+    font-size: clamp(2.6rem, 1rem + 5vw, 5.5rem);
+    line-height: 0.95;
+    letter-spacing: -0.04em;
   }
   .summary {
-    max-width: 38ch;
-    margin: 1.8rem 0 0;
-    font-size: clamp(1.25rem, 1rem + 1vw, 1.9rem);
-    line-height: 1.25;
+    max-width: 52ch;
+    margin: 1.4rem 0 0;
+    font-size: clamp(1.15rem, 1rem + 0.6vw, 1.5rem);
+    line-height: 1.35;
     letter-spacing: -0.015em;
     color: var(--ink-2);
   }
@@ -118,88 +118,51 @@ const backLabel = project.data.kind === 'lab' ? 'All lab projects' : 'All work';
     font-weight: 600;
   }
   .hero-art {
-    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    gap: clamp(1.5rem, 4vw, 3rem);
+    align-items: center;
     margin-top: clamp(2.5rem, 6vw, 4rem);
-    aspect-ratio: 16 / 8;
-    border-radius: calc(var(--radius) + 8px);
-    background: var(--c);
-    overflow: hidden;
-  }
-  .hero-art span {
-    position: absolute;
-  }
-  .b1 {
-    width: 46%;
-    aspect-ratio: 1;
-    right: -6%;
-    top: -30%;
-    border-radius: 50%;
-    background: #f3f0e8;
-    animation: float 9s ease-in-out infinite;
-  }
-  .b2 {
-    width: 18%;
-    aspect-ratio: 1;
-    left: 8%;
-    top: 12%;
-    border-radius: 50%;
-    background: #141414;
-    animation: float 7s ease-in-out infinite reverse;
-  }
-  .ring {
-    width: 22%;
-    aspect-ratio: 1;
-    left: 44%;
-    top: 26%;
-    border: 3px solid #141414;
-    border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%;
-    animation: morph 10s ease-in-out infinite;
+    padding: clamp(0.8rem, 2vw, 1.2rem);
+    border: 1px solid var(--line);
+    border-radius: calc(var(--radius) + 4px);
+    background: var(--card);
   }
   .stats {
-    position: absolute;
-    left: clamp(1rem, 3vw, 2.5rem);
-    right: clamp(1rem, 3vw, 2.5rem);
-    bottom: clamp(1rem, 3vw, 2.5rem);
-    display: flex;
-    flex-wrap: wrap;
-    gap: clamp(1rem, 3vw, 3rem);
+    display: grid;
+    gap: 1.4rem;
     margin: 0;
-    color: #141414;
+    padding-right: clamp(0.5rem, 2vw, 1.5rem);
   }
   .stats div {
     display: flex;
     flex-direction: column-reverse;
+    gap: 0.2rem;
+    padding-bottom: 1.2rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .stats div:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
   }
   .stats dd {
     margin: 0;
-    font-size: clamp(2.2rem, 1rem + 4.5vw, 5.5rem);
-    font-weight: 800;
-    letter-spacing: -0.05em;
-    line-height: 0.95;
+    font-size: clamp(2rem, 1.2rem + 2.4vw, 3.2rem);
+    font-weight: 750;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    color: var(--accent);
   }
   .stats dt {
-    max-width: 16ch;
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    opacity: 0.75;
+    font-size: 0.95rem;
+    color: var(--ink-2);
   }
-  @media (max-width: 640px) {
+  @media (max-width: 860px) {
     .hero-art {
-      aspect-ratio: auto;
-      min-height: 22rem;
+      grid-template-columns: 1fr;
     }
-  }
-  @keyframes float {
-    50% {
-      transform: translate(-6%, 10%);
-    }
-  }
-  @keyframes morph {
-    50% {
-      border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;
-      transform: rotate(90deg);
+    .stats {
+      padding: 0 0.6rem 0.6rem;
     }
   }
   .body {
@@ -210,37 +173,26 @@ const backLabel = project.data.kind === 'lab' ? 'All lab projects' : 'All work';
   }
   .next {
     display: grid;
-    gap: 0.8rem;
-    margin-top: clamp(5rem, 10vw, 8rem);
-    padding: clamp(2rem, 5vw, 4rem);
-    border-radius: calc(var(--radius) + 8px);
+    gap: 0.6rem;
+    margin-top: clamp(4rem, 8vw, 6rem);
+    padding: clamp(1.6rem, 4vw, 2.6rem);
+    border-radius: var(--radius);
     border: 1px solid var(--line);
-    isolation: isolate;
-    position: relative;
-    overflow: hidden;
-  }
-  .next::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: var(--n);
-    transform: translateY(101%);
-    transition: transform 0.7s var(--ease-out);
-  }
-  .next:hover::before {
-    transform: none;
+    transition: border-color 0.25s ease;
   }
   .next:hover {
-    color: #141414;
+    border-color: var(--ink);
   }
   .next .mono {
-    opacity: 0.7;
+    color: var(--muted);
   }
   .next-title {
-    font-size: clamp(2.4rem, 1rem + 6vw, 6rem);
-    font-weight: 800;
-    line-height: 0.9;
-    letter-spacing: -0.05em;
+    font-size: clamp(1.8rem, 1rem + 2.5vw, 3rem);
+    font-weight: 750;
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+  .next:hover .next-title {
+    color: var(--accent);
   }
 </style>

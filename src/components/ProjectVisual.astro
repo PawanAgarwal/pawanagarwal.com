@@ -1,0 +1,337 @@
+---
+// A relevant, data-backed picture for each project: a chart or an architecture
+// sketch drawn from the project's own numbers. Used on cards and project pages.
+import takehome from '../data/takehome.json';
+import quant from '../data/quant.json';
+
+interface Props {
+  id: string;
+}
+const { id } = Astro.props;
+
+const W = 600;
+const H = 340;
+
+// Take-home: cycles per commit on a log scale.
+const steps = takehome.steps;
+const lx = (i: number) => 50 + (i / (steps.length - 1)) * 510;
+const ly = (c: number) => {
+  const lo = Math.log10(2000);
+  const hi = Math.log10(200000);
+  return 60 + (1 - (Math.log10(c) - lo) / (hi - lo)) * 220;
+};
+const cyclesPath = steps.map((s, i) => `${i ? 'L' : 'M'}${lx(i).toFixed(1)} ${ly(s.cycles).toFixed(1)}`).join(' ');
+
+// Trend strategy: growth of $1, strategy vs SPY (log scale).
+const eq = quant.equity as [string, number, number][];
+const ex = (i: number) => 50 + (i / (eq.length - 1)) * 510;
+const ey = (v: number) => {
+  const lo = Math.log(0.85);
+  const hi = Math.log(4);
+  return 60 + (1 - (Math.log(v) - lo) / (hi - lo)) * 220;
+};
+const line = (k: 1 | 2) => eq.map((r, i) => `${i ? 'L' : 'M'}${ex(i).toFixed(1)} ${ey(r[k]).toFixed(1)}`).join(' ');
+const yearTicks = eq
+  .map((r, i) => ({ y: r[0].slice(0, 4), m: r[0].slice(5, 7), i }))
+  .filter((t) => t.m === '01' && Number(t.y) % 2 === 0);
+---
+
+<div class="pv" data-id={id}>
+  {
+    id === 'hackerone-agentic-pentest' && (
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Launch benchmark: 88% accurate, fix-verified findings, about double a frontier model on its own">
+        <text class="t" x="40" y="52">Accurate, fix-verified findings</text>
+        <text class="s" x="40" y="74">HackerOne benchmark suite, January 2026</text>
+        <text class="lbl" x="40" y="142">H1 Agentic Pentest agents</text>
+        <rect class="track" x="40" y="154" width="460" height="34" rx="6" />
+        <rect class="acc" x="40" y="154" width={460 * 0.88} height="34" rx="6" />
+        <text class="big" x="512" y="181">88%</text>
+        <text class="lbl" x="40" y="232">Frontier model on its own</text>
+        <rect class="track" x="40" y="244" width="460" height="34" rx="6" />
+        <rect class="mut" x="40" y="244" width={460 * 0.44} height="34" rx="6" />
+        <text class="val" x="512" y="268">≈ half</text>
+        <text class="s" x="40" y="310">Published as a ratio: the agents score about 2× the model alone.</text>
+      </svg>
+    )
+  }
+
+  {
+    id === 'salesforce-agentforce-platform' && (
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Four platforms carry Einstein and Agentforce: training, inference, reasoning engine and AI gateway">
+        <rect class="band" x="30" y="30" width="540" height="48" rx="8" />
+        <text class="bt" x="300" y="60" text-anchor="middle">Einstein & Agentforce products</text>
+        {[
+          ['Training', '100k jobs', 'a day'],
+          ['Inference', '100B+ calls', 'a day'],
+          ['Reasoning', 'Atlas engine', '+ RAG'],
+          ['AI gateway', 'secure model', 'access'],
+        ].map(([n, a, b], i) => {
+          const x = 30 + i * 138;
+          return (
+            <g>
+              <line class="wire" x1={x + 63} y1="78" x2={x + 63} y2="104" />
+              <rect class:list={[i === 3 ? 'pill-acc' : 'pill']} x={x} y="104" width="126" height="120" rx="8" />
+              <text class="pn" x={x + 63} y="140" text-anchor="middle">{n}</text>
+              <text class="ps" x={x + 63} y="170" text-anchor="middle">{a}</text>
+              <text class="ps" x={x + 63} y="190" text-anchor="middle">{b}</text>
+              <line class="wire" x1={x + 63} y1="224" x2={x + 63} y2="250" />
+            </g>
+          );
+        })}
+        <rect class="band" x="30" y="250" width="540" height="48" rx="8" />
+        <text class="bs" x="300" y="280" text-anchor="middle">5,000 models · 50+ foundation models</text>
+      </svg>
+    )
+  }
+
+  {
+    id === 'salesforce-search' && (
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Search query pipeline: 50,000 queries a second, under 20 ms, across 15 data centres">
+        <text class="t" x="40" y="52">Query pipeline</text>
+        <text class="s" x="40" y="74">50,000 queries a second, under 20 ms, 15 data centres</text>
+        <rect class="pill" x="40" y="150" width="110" height="64" rx="8" />
+        <text class="pn" x="95" y="188" text-anchor="middle">Query</text>
+        <line class="wire arrow" x1="150" y1="182" x2="196" y2="182" />
+        <rect class="pill-acc" x="196" y="150" width="130" height="64" rx="8" />
+        <text class="pn" x="261" y="179" text-anchor="middle">Router</text>
+        <text class="ps" x="261" y="199" text-anchor="middle">+ ML ranking</text>
+        <line class="wire arrow" x1="326" y1="182" x2="372" y2="182" />
+        {Array.from({ length: 15 }, (_, i) => {
+          const c = i % 5;
+          const r = Math.floor(i / 5);
+          return <rect class="dc" x={384 + c * 38} y={120 + r * 44} width="28" height="28" rx="5" />;
+        })}
+        <text class="ps" x="460" y="276" text-anchor="middle">15 data centres (Solr)</text>
+      </svg>
+    )
+  }
+
+  {
+    id === 'microsoft-azure-ml' && (
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Timeline: Azure Machine Learning 2010 to 2014, Azure Data Factory 2014 to 2016">
+        <text class="t" x="40" y="52">Two Azure services, zero to one</text>
+        <text class="s" x="40" y="74">Years on each</text>
+        {[2010, 2011, 2012, 2013, 2014, 2015, 2016].map((y, i) => (
+          <g>
+            <line class="grid" x1={60 + i * 80} y1="100" x2={60 + i * 80} y2="270" />
+            <text class="s" x={60 + i * 80} y="296" text-anchor="middle">{y}</text>
+          </g>
+        ))}
+        <rect class="mut" x={60 + 0.83 * 80} y="130" width={(3.75) * 80} height="40" rx="6" />
+        <text class="lbl-in" x={60 + 0.83 * 80 + 14} y="156">Azure Machine Learning</text>
+        <rect class="acc" x={60 + 4.58 * 80} y="200" width={1.42 * 80} height="40" rx="6" />
+        <text class="lbl" x={60 + 4.58 * 80 - 10} y="226" text-anchor="end">Azure Data Factory</text>
+      </svg>
+    )
+  }
+
+  {
+    id === 'microsoft-windows' && (
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Stack of what I owned: Windows Phone 7 platform, VPN for Windows 7 and Server 2008, IPv6 for VPN">
+        <text class="t" x="40" y="52">What I owned, layer by layer</text>
+        {[
+          ['Windows Phone 7', 'file system · kernel · location', '2008–10', true],
+          ['VPN, Windows 7 & Server 2008', 'SSTP · IKE tunnelling', '2005–08', false],
+          ['IPv6 for VPN', 'IPv6 VPN server · DHCPv6 relay · PPPv6', '2002–05', false],
+        ].map(([n, d, y, a], i) => (
+          <g>
+            <rect class:list={[a ? 'pill-acc' : 'pill']} x="40" y={84 + i * 76} width="520" height="64" rx="8" />
+            <text class="pn" x="60" y={112 + i * 76}>{n}</text>
+            <text class="ps" x="60" y={134 + i * 76}>{d}</text>
+            <text class="s" x="540" y={122 + i * 76} text-anchor="end">{y}</text>
+          </g>
+        ))}
+      </svg>
+    )
+  }
+
+  {
+    id === 'performance-takehome' && (
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Cycles per commit, log scale: 147,734 down to 2,458">
+        <text class="t" x="40" y="36">Cycles per commit (log scale)</text>
+        {[100000, 10000].map((v) => (
+          <g>
+            <line class="grid" x1="50" y1={ly(v)} x2="560" y2={ly(v)} />
+            <text class="s" x="46" y={ly(v) + 4} text-anchor="end">{v >= 100000 ? '100k' : '10k'}</text>
+          </g>
+        ))}
+        <path class="ln" d={cyclesPath} />
+        {steps.map((s, i) => <circle class="dot" cx={lx(i)} cy={ly(s.cycles)} r="4" />)}
+        <text class="val" x={lx(0) + 10} y={ly(steps[0].cycles) + 4}>147,734</text>
+        <text class="big" x={lx(steps.length - 1)} y={ly(steps[steps.length - 1].cycles) - 16} text-anchor="end">2,458</text>
+        <text class="s" x="50" y="312">Ten commits · 60× faster</text>
+      </svg>
+    )
+  }
+
+  {
+    id === 'cross-asset-trend' && (
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Growth of one dollar, strategy against SPY, 2017 to 2026">
+        <text class="t" x="40" y="36">Growth of $1, strategy vs SPY</text>
+        {[1, 2].map((v) => (
+          <g>
+            <line class="grid" x1="50" y1={ey(v)} x2="560" y2={ey(v)} />
+            <text class="s" x="46" y={ey(v) + 4} text-anchor="end">{v}×</text>
+          </g>
+        ))}
+        {yearTicks.map((t) => <text class="s" x={ex(t.i)} y="300" text-anchor="middle">{t.y}</text>)}
+        <path class="ln-mut" d={line(2)} />
+        <path class="ln" d={line(1)} />
+        <text class="lbl-acc" x="60" y="70">Strategy</text>
+        <text class="lbl-mut" x="140" y="70">SPY</text>
+        <text class="s" x="50" y="326">Walk-forward Sharpe 0.91 vs 0.84 · smaller drawdowns</text>
+      </svg>
+    )
+  }
+
+  {
+    id === 'ai-agent-team' && (
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Agent team: one project-manager agent dispatching to four specialist agents, with a retro agent feeding lessons back">
+        <text class="t" x="40" y="36">One PM agent, four specialists</text>
+        {[
+          ['Backend', 90],
+          ['Data', 230],
+          ['Infra', 370],
+          ['QA', 510],
+        ].map(([n, x]) => (
+          <g>
+            <line class="wire" x1="300" y1="140" x2={x as number} y2="220" />
+            <rect class="pill" x={(x as number) - 58} y="220" width="116" height="52" rx="8" />
+            <text class="pn" x={x as number} y="252" text-anchor="middle">{n}</text>
+          </g>
+        ))}
+        <rect class="pill-acc" x="220" y="84" width="160" height="56" rx="8" />
+        <text class="pn" x="300" y="110" text-anchor="middle">PM agent</text>
+        <text class="ps" x="300" y="129" text-anchor="middle">plans & dispatches</text>
+        <rect class="band" x="440" y="84" width="120" height="56" rx="8" />
+        <text class="ps" x="500" y="110" text-anchor="middle">Retro agent</text>
+        <text class="s" x="500" y="128" text-anchor="middle">lessons back</text>
+        <line class="wire dash" x1="440" y1="112" x2="380" y2="112" />
+        <text class="s" x="40" y="312">11 pull requests shipped in a day</text>
+      </svg>
+    )
+  }
+</div>
+
+<style>
+  .pv {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    place-items: center;
+    background: var(--bg-2);
+    border-radius: calc(var(--radius) - 6px);
+  }
+  svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    font-family: var(--font-display);
+  }
+  .t {
+    font-size: 20px;
+    font-weight: 650;
+    fill: var(--ink);
+  }
+  .s {
+    font-size: 13px;
+    fill: var(--muted);
+  }
+  .lbl,
+  .pn {
+    font-size: 15px;
+    font-weight: 600;
+    fill: var(--ink);
+  }
+  .lbl-in {
+    font-size: 15px;
+    font-weight: 600;
+    fill: var(--ink);
+  }
+  .ps {
+    font-size: 13px;
+    fill: var(--ink-2);
+  }
+  .bt {
+    font-size: 16px;
+    font-weight: 650;
+    fill: var(--ink);
+  }
+  .bs {
+    font-size: 14px;
+    fill: var(--ink-2);
+  }
+  .big {
+    font-size: 28px;
+    font-weight: 700;
+    fill: var(--accent);
+  }
+  .val {
+    font-size: 15px;
+    fill: var(--muted);
+  }
+  .track {
+    fill: var(--line);
+  }
+  .acc {
+    fill: var(--accent);
+  }
+  .mut {
+    fill: color-mix(in srgb, var(--ink) 22%, transparent);
+  }
+  .band {
+    fill: var(--card);
+    stroke: var(--line);
+  }
+  .pill {
+    fill: var(--card);
+    stroke: color-mix(in srgb, var(--ink) 30%, transparent);
+    stroke-width: 1.25;
+  }
+  .pill-acc {
+    fill: color-mix(in srgb, var(--accent) 12%, var(--card));
+    stroke: var(--accent);
+    stroke-width: 2;
+  }
+  .dc {
+    fill: color-mix(in srgb, var(--accent) 18%, var(--card));
+    stroke: var(--accent);
+    stroke-width: 1.25;
+  }
+  .wire {
+    stroke: color-mix(in srgb, var(--ink) 40%, transparent);
+    stroke-width: 1.5;
+  }
+  .dash {
+    stroke-dasharray: 4 4;
+  }
+  .grid {
+    stroke: var(--line);
+  }
+  .ln {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 3;
+    stroke-linejoin: round;
+  }
+  .ln-mut {
+    fill: none;
+    stroke: color-mix(in srgb, var(--ink) 40%, transparent);
+    stroke-width: 2;
+  }
+  .dot {
+    fill: var(--card);
+    stroke: var(--accent);
+    stroke-width: 2;
+  }
+  .lbl-acc {
+    font-size: 14px;
+    font-weight: 650;
+    fill: var(--accent);
+  }
+  .lbl-mut {
+    font-size: 14px;
+    font-weight: 650;
+    fill: var(--muted);
+  }
+</style>

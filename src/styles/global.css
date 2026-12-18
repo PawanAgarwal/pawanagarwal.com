@@ -41,13 +41,13 @@
   --ink-2: #3a3833;
   --muted: #6d695f;
   --line: rgb(20 20 20 / 0.12);
-  --accent: #ff5b23; /* signal orange */
-  --accent-ink: #141414;
+  --accent: #2346d6; /* deep blue: the one accent colour */
+  --accent-ink: #ffffff;
   --blue: #2b4bff; /* ultramarine */
   --lime: #c9f560;
   --pink: #ff9ecf;
   --card: #fbf9f4;
-  --grain-opacity: 0.08;
+  --grain-opacity: 0;
 
   --font-display: 'Bricolage', ui-sans-serif, system-ui, sans-serif;
   --font-serif: 'Instrument Serif', ui-serif, Georgia, serif;
@@ -69,12 +69,12 @@
   --ink-2: #cfcbc0;
   --muted: #9a958a;
   --line: rgb(241 238 230 / 0.13);
-  --accent: #ff6a3a;
+  --accent: #8ea2ff;
   --accent-ink: #0f0f0d;
   --blue: #7d8cff;
   --lime: #c9f560;
   --card: #161613;
-  --grain-opacity: 0.06;
+  --grain-opacity: 0;
   color-scheme: dark;
 }
 
@@ -120,7 +120,6 @@ body::after {
   pointer-events: none;
   opacity: var(--grain-opacity);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  animation: grain 1.2s steps(6) infinite;
 }
 
 @keyframes grain {
@@ -298,11 +297,11 @@ p {
 ------------------------------------------------------------------- */
 [data-reveal] {
   opacity: 0;
-  transform: translateY(36px);
+  transform: translateY(10px);
   transition:
-    opacity 0.9s var(--ease-out),
-    transform 0.9s var(--ease-out);
-  transition-delay: calc(var(--i, 0) * 80ms);
+    opacity 0.5s ease-out,
+    transform 0.5s ease-out;
+  transition-delay: calc(var(--i, 0) * 40ms);
 }
 [data-reveal].is-in {
   opacity: 1;

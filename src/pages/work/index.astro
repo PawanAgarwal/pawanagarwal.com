@@ -1,7 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
 import WorkCard from '../../components/WorkCard.astro';
-import Marquee from '../../components/Marquee.astro';
 import { getFeatured, getWork } from '../../utils';
 import FeaturedWriting from '../../components/FeaturedWriting.astro';
 import TalksList from '../../components/TalksList.astro';
@@ -15,7 +14,7 @@ const lead = (await getFeatured())[0];
   <section class="container page">
     <p class="eyebrow" data-reveal>Professional work · {work.length} projects</p>
     <h1 class="title" data-reveal style="--i:1">
-      Work<span class="amp serif">&amp;</span><br />talks
+      Work <span class="amp serif">&amp;</span> talks
     </h1>
     <p class="intro" data-reveal style="--i:2">
       The products and platforms I’ve led, from Windows to Agentforce to security agents, and where I’ve talked or
@@ -23,7 +22,6 @@ const lead = (await getFeatured())[0];
     </p>
   </section>
 
-  <Marquee items={['Agentic AI', 'Security agents', 'ML platforms', 'Search', 'Cloud services']} />
 
   <section class="container grid-wrap">
     <h2 class="sub" data-reveal>At work</h2>
@@ -59,8 +57,8 @@ const lead = (await getFeatured())[0];
   }
   .title {
     margin-top: 1.2rem;
-    font-size: clamp(3.4rem, 1rem + 11vw, 11rem);
-    line-height: 0.85;
+    font-size: clamp(2.8rem, 1rem + 6vw, 6.5rem);
+    line-height: 0.95;
     letter-spacing: -0.05em;
   }
   .amp {

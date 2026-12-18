@@ -1,0 +1,144 @@
+---
+// Two HackerOne diagrams from the visual resume:
+// "milestones" — build, launch, trust, traction; "controls" — five enforced controls around every agent.
+interface Props {
+  kind: 'milestones' | 'controls';
+}
+const { kind } = Astro.props;
+const steps = [
+  ['From June 2025', 'Build', ['AI organisation from', 'zero to 30+ engineers']],
+  ['Jan – Mar 2026', 'Launch', ['H1 Agentic Pentest;', 'prompt-injection agent', 'for AI red teaming']],
+  ['2026', 'Trust', ['Enforced controls,', 'SOC 2 Type 1,', 'regulated enterprises']],
+  ['Late 2026', 'Traction', ['Design partners in', 'financial services', 'and life sciences']],
+] as const;
+---
+
+<figure class="d">
+  {
+    kind === 'milestones' && (
+      <svg viewBox="0 0 760 190" role="img" aria-label="Four steps in eighteen months: build, launch, trust, traction">
+        <defs>
+          <marker id="h1-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M0 0L10 5L0 10z" class="ah" />
+          </marker>
+        </defs>
+        <text class="t" x="0" y="24">Four steps in eighteen months</text>
+        {steps.map(([date, name, lines], i) => {
+          const x = i * 194;
+          return (
+            <g>
+              {i > 0 && <path class="wire" d={`M${x - 26} 106H${x - 4}`} marker-end="url(#h1-arrow)" />}
+              <rect class:list={[i === 1 ? 'box-acc' : 'box']} x={x} y="44" width="168" height="128" rx="8" />
+              <text class="s" x={x + 14} y="68">{date}</text>
+              <text class="n" x={x + 14} y="92">{name}</text>
+              {lines.map((l, j) => (
+                <text class="b" x={x + 14} y={116 + j * 18}>{l}</text>
+              ))}
+            </g>
+          );
+        })}
+      </svg>
+    )
+  }
+  {
+    kind === 'controls' && (
+      <svg viewBox="0 0 760 330" role="img" aria-label="Five enforced controls contain every autonomous agent">
+        <defs>
+          <marker id="ctl-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M0 0L10 5L0 10z" class="ah" />
+          </marker>
+        </defs>
+        <text class="t" x="0" y="24">Five enforced controls contain every autonomous agent</text>
+        <text class="s" x="0" y="46">Each blue control is enforced by the platform, not by instructions in a prompt.</text>
+        <rect class="box-acc" x="200" y="70" width="250" height="156" rx="8" />
+        <text class="n" x="216" y="96">Sandboxing</text>
+        <text class="s" x="216" y="114">isolated container runtime</text>
+        <rect class="box" x="220" y="134" width="210" height="74" rx="8" />
+        <text class="n" x="325" y="166" text-anchor="middle">Autonomous</text>
+        <text class="n" x="325" y="186" text-anchor="middle">testing agent</text>
+        <rect class="box-acc" x="0" y="70" width="164" height="70" rx="8" />
+        <text class="n" x="16" y="96">Spend limits</text>
+        <text class="s" x="16" y="114">budgets an agent</text>
+        <text class="s" x="16" y="130">cannot exceed</text>
+        <rect class="box-acc" x="0" y="156" width="164" height="70" rx="8" />
+        <text class="n" x="16" y="182">Kill switches</text>
+        <text class="s" x="16" y="200">stop and revoke</text>
+        <text class="s" x="16" y="216">an agent mid-run</text>
+        <rect class="box-acc" x="484" y="70" width="128" height="156" rx="8" />
+        <text class="n" x="548" y="132" text-anchor="middle">Scoped egress</text>
+        <text class="s" x="548" y="152" text-anchor="middle">network access</text>
+        <text class="s" x="548" y="168" text-anchor="middle">limited to the</text>
+        <text class="s" x="548" y="184" text-anchor="middle">authorised scope</text>
+        <rect class="box" x="644" y="70" width="116" height="156" rx="8" />
+        <text class="n" x="702" y="140" text-anchor="middle">Customer</text>
+        <text class="n" x="702" y="160" text-anchor="middle">systems</text>
+        <text class="s" x="702" y="178" text-anchor="middle">in scope</text>
+        <rect class="box-acc" x="0" y="254" width="760" height="56" rx="8" />
+        <text class="n" x="16" y="278">Tamper-evident audit logs</text>
+        <text class="s" x="16" y="296">every agent action recorded and reconstructable</text>
+        <g class="wire">
+          <path d="M164 105H200" marker-end="url(#ctl-arrow)" />
+          <path d="M164 191H200" marker-end="url(#ctl-arrow)" />
+          <path d="M430 171H484" marker-end="url(#ctl-arrow)" />
+          <path d="M612 148H644" marker-end="url(#ctl-arrow)" />
+          <path d="M325 226V254" marker-end="url(#ctl-arrow)" />
+          <path d="M548 226V254" marker-end="url(#ctl-arrow)" />
+        </g>
+      </svg>
+    )
+  }
+</figure>
+
+<style>
+  .d {
+    margin: 0;
+    padding: clamp(1rem, 3vw, 1.8rem);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--card);
+    overflow-x: auto;
+  }
+  svg {
+    display: block;
+    width: 100%;
+    min-width: 560px;
+    height: auto;
+    font-family: var(--font-display);
+  }
+  .t {
+    font-size: 17px;
+    font-weight: 650;
+    fill: var(--ink);
+  }
+  .n {
+    font-size: 14px;
+    font-weight: 650;
+    fill: var(--ink);
+  }
+  .b {
+    font-size: 13px;
+    fill: var(--ink-2);
+  }
+  .s {
+    font-size: 12px;
+    fill: var(--muted);
+  }
+  .box {
+    fill: var(--bg-2);
+    stroke: color-mix(in srgb, var(--ink) 25%, transparent);
+  }
+  .box-acc {
+    fill: color-mix(in srgb, var(--accent) 9%, var(--card));
+    stroke: var(--accent);
+    stroke-width: 1.5;
+  }
+  .wire,
+  .wire path {
+    fill: none;
+    stroke: color-mix(in srgb, var(--ink) 45%, transparent);
+    stroke-width: 1.5;
+  }
+  .ah {
+    fill: color-mix(in srgb, var(--ink) 45%, transparent);
+  }
+</style>
