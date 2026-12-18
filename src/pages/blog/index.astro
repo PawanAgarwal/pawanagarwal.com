@@ -124,15 +124,15 @@ const elsewhere = posts.filter((p) => p.data.external).length;
     background: transparent;
     color: var(--ink);
     cursor: pointer;
-    transition: background-color 0.25s, color 0.25s, transform 0.4s var(--ease-spring);
+    transition: background-color 0.25s, color 0.25s, border-color 0.25s;
   }
   .chip:hover {
-    transform: translateY(-2px);
+    border-color: color-mix(in srgb, var(--ink) 35%, transparent);
   }
   .chip.active {
-    background: var(--ink);
-    color: var(--bg);
-    border-color: var(--ink);
+    background: var(--bg-2);
+    color: var(--ink);
+    border-color: color-mix(in srgb, var(--ink) 45%, transparent);
   }
   .sep {
     width: 1px;

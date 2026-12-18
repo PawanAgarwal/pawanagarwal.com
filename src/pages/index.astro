@@ -1,24 +1,20 @@
 ---
 import Base from '../layouts/Base.astro';
-import WorkCard from '../components/WorkCard.astro';
-import PostRow from '../components/PostRow.astro';
 import AsSeenIn from '../components/AsSeenIn.astro';
-import WritingCard from '../components/WritingCard.astro';
-import LifeCard from '../components/LifeCard.astro';
+import FeaturedWriting from '../components/FeaturedWriting.astro';
+import { APPEARANCES } from '../data/appearances';
 import { getFeatured, getLife, getPosts, getWork } from '../utils';
 
+// Home is a summary: who Pawan is, a few numbers, one featured piece,
+// then one short teaser per section. The detail lives in each section.
 const allWork = await getWork();
 const career = allWork.filter((p) => p.data.kind === 'career');
 const lab = allWork.filter((p) => p.data.kind === 'lab');
 const featured = await getFeatured();
 const headline = featured[0];
-const life = (await getLife()).slice(0, 3);
-// Each led project, paired with the featured pieces written about it.
-const pairs = career
-  .map((project) => ({ project, reading: featured.filter((f) => f.data.related === project.id).slice(0, 2) }))
-  .filter((p) => p.reading.length > 0);
-// Latest essays, skipping what is already shown above.
-const essays = (await getPosts()).filter((p) => p.data.featured === undefined).slice(0, 4);
+const posts = await getPosts();
+const life = await getLife();
+const speaking = APPEARANCES.filter((a) => a.kind !== 'Article');
 
 const numbers = [
   { n: '25', label: 'years building software', note: 'Cisco, Microsoft, Salesforce, HackerOne' },
@@ -26,10 +22,55 @@ const numbers = [
   { n: '100B+', label: 'AI predictions a day', note: 'on the platform behind Agentforce' },
   { n: '88%', label: 'accurate findings', note: 'H1 Agentic Pentest at launch' },
 ];
+
+const sections = [
+  {
+    href: '/work/',
+    name: 'Work',
+    line: 'AI platforms and products I’ve led',
+    items: career.slice(0, 3).map((p) => `${p.data.title} · ${p.data.company}`),
+    more: `${career.length} roles since 2001`,
+  },
+  {
+    href: '/blog/',
+    name: 'Writing',
+    line: 'Articles and essays on AI agents and security',
+    items: featured.slice(0, 3).map((p) => (p.data.source ? `${p.data.title} · ${p.data.source}` : p.data.title)),
+    more: `${posts.length} pieces`,
+  },
+  {
+    href: '/talks/',
+    name: 'Speaking',
+    line: 'Conference talks, interviews and podcasts',
+    items: speaking.slice(0, 3).map((a) => `${a.where.split(' · ')[0]}`),
+    more: `${speaking.length} appearances`,
+  },
+  {
+    href: '/lab/',
+    name: 'Lab',
+    line: 'Side projects, with the charts and the code',
+    items: lab.map((p) => p.data.title),
+    more: `${lab.length} projects`,
+  },
+  {
+    href: '/about/',
+    name: 'About',
+    line: 'My visual resume',
+    items: ['Career timeline, 2001 to today', 'Results at HackerOne and Salesforce', 'Education and recognition'],
+    more: 'Read the resume',
+  },
+  {
+    href: '/life/',
+    name: 'Life',
+    line: 'Off the clock',
+    items: life.map((l) => l.data.title),
+    more: 'Travel, robotics and fun',
+  },
+];
 ---
 
 <Base>
-  <!-- HERO: calm and direct -->
+  <!-- HERO: who, in one line -->
   <section class="container hero">
     {
       headline && (
@@ -45,17 +86,17 @@ const numbers = [
         </a>
       )
     }
-    <h1 data-reveal style="--i:1">Pawan Agarwal</h1>
-    <p class="role" data-reveal style="--i:2">
-      Vice President of AI at HackerOne · Agentic AI security, AI red teaming and agent governance
-    </p>
+    <p class="name" data-reveal style="--i:1">Pawan Agarwal</p>
+    <h1 data-reveal style="--i:2">
+      I build AI agents that find security flaws, <span class="soft">and the guardrails that keep them in bounds.</span>
+    </h1>
     <p class="lede" data-reveal style="--i:3">
-      I build autonomous agents that probe enterprise systems for weaknesses, and the guardrails that keep those agents
-      in bounds. Before HackerOne I led the 60+ engineer AI platform behind Salesforce Einstein and Agentforce.
+      Vice President of AI at HackerOne. Before that, I led the 60+ engineer AI platform behind Salesforce Einstein and
+      Agentforce.
     </p>
     <div class="hero-cta" data-reveal style="--i:4">
       <a href="/work/" class="btn">See the work</a>
-      <a href="/about/" class="link-arrow">About me <span aria-hidden="true">→</span></a>
+      <a href="/about/" class="link-arrow">Visual resume <span aria-hidden="true">→</span></a>
     </div>
   </section>
 
@@ -74,82 +115,36 @@ const numbers = [
 
   <AsSeenIn />
 
-  <!-- WORK + WRITING, side by side -->
-  <section id="work" class="container block">
-    <div class="block-head">
-      <div>
-        <p class="eyebrow" data-reveal>Work and ideas</p>
-        <h2 class="section-title" data-reveal style="--i:1">What I’ve led, and what I’ve written about it</h2>
-      </div>
-      <a href="/work/" class="link-arrow" data-reveal style="--i:2">All work <span aria-hidden="true">→</span></a>
+  <!-- ONE FEATURED PIECE -->
+  <section class="container block">
+    <p class="eyebrow" data-reveal>Featured</p>
+    <div class="feat" data-reveal style="--i:1">
+      <FeaturedWriting variant="lead" />
     </div>
-    <div class="pairs">
+  </section>
+
+  <!-- ONE TEASER PER SECTION -->
+  <section class="container block" aria-label="Sections of this site">
+    <p class="eyebrow" data-reveal>Explore</p>
+    <div class="tiles">
       {
-        pairs.map(({ project, reading }) => (
-          <div class="pair">
-            <WorkCard project={project} index={0} />
-            <div class="reading">
-              <p class="mono rl">Related reading</p>
-              {reading.map((r, i) => (
-                <WritingCard post={r} compact index={i} />
+        sections.map((s, i) => (
+          <a href={s.href} class="tile" data-reveal style={`--i:${i % 3}`}>
+            <span class="t-name mono">{s.name}</span>
+            <span class="t-line">{s.line}</span>
+            <ul class="t-items">
+              {s.items.map((it) => (
+                <li>{it}</li>
               ))}
-            </div>
-          </div>
+            </ul>
+            <span class="t-more">
+              {s.more} <span aria-hidden="true">→</span>
+            </span>
+          </a>
         ))
       }
     </div>
   </section>
-
-  <!-- LAB -->
-  <section class="container block">
-    <div class="block-head">
-      <div>
-        <p class="eyebrow" data-reveal>From the lab</p>
-        <h2 class="section-title" data-reveal style="--i:1">Side projects</h2>
-      </div>
-      <a href="/lab/" class="link-arrow" data-reveal style="--i:2">Visit the lab <span aria-hidden="true">→</span></a>
-    </div>
-    <div class="lab-grid">
-      {lab.map((p, i) => <WorkCard project={p} index={i} />)}
-    </div>
-  </section>
-
-  <!-- ESSAYS -->
-  <section class="container block">
-    <div class="block-head">
-      <div>
-        <p class="eyebrow" data-reveal>Essays</p>
-        <h2 class="section-title" data-reveal style="--i:1">Short essays on AI agents and security</h2>
-        <p class="sub" data-reveal style="--i:2">My take on what’s changing in AI, most of them first posted on LinkedIn.</p>
-      </div>
-      <a href="/blog/" class="link-arrow" data-reveal style="--i:2">All writing <span aria-hidden="true">→</span></a>
-    </div>
-    <div class="posts">
-      {essays.map((post, i) => <PostRow post={post} index={i} />)}
-    </div>
-  </section>
-
-  <!-- OFF THE CLOCK: small and last, so personal never crowds the professional -->
-  {
-    life.length > 0 && (
-      <section class="container block offclock">
-        <div class="off-head" data-reveal>
-          <p class="eyebrow">Off the clock</p>
-          <p class="off-text">
-            Away from work: travel, judging robotics competitions, and other fun.{' '}
-            <a href="/life/" class="link-arrow">
-              See it all <span aria-hidden="true">→</span>
-            </a>
-          </p>
-        </div>
-        <div class="off-row">
-          {life.map((item, i) => (
-            <LifeCard item={item} index={i} compact />
-          ))}
-        </div>
-      </section>
-    )
-  }
 </Base>
 
 <style>
@@ -162,7 +157,7 @@ const numbers = [
     align-items: center;
     gap: 0.75rem;
     max-width: 100%;
-    margin-bottom: 2rem;
+    margin-bottom: 2.2rem;
     padding: 0.3rem 1rem 0.3rem 0.3rem;
     border: 1px solid var(--line);
     border-radius: 99px;
@@ -191,22 +186,26 @@ const numbers = [
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  h1 {
-    font-size: clamp(3rem, 1.2rem + 6.5vw, 6.8rem);
-    line-height: 0.95;
-    letter-spacing: -0.045em;
-  }
-  .role {
-    margin: 1.2rem 0 0;
-    font-size: clamp(1.05rem, 0.95rem + 0.5vw, 1.35rem);
-    font-weight: 600;
+  .name {
+    margin: 0 0 1rem;
+    font-size: 1.05rem;
+    font-weight: 650;
     color: var(--accent);
   }
+  h1 {
+    max-width: 22ch;
+    font-size: clamp(2.3rem, 1.2rem + 3.6vw, 4.4rem);
+    line-height: 1.04;
+    letter-spacing: -0.04em;
+  }
+  .soft {
+    color: var(--muted);
+  }
   .lede {
-    max-width: 60ch;
-    margin: 1.2rem 0 0;
-    font-size: clamp(1.1rem, 1rem + 0.45vw, 1.35rem);
-    line-height: 1.5;
+    max-width: 58ch;
+    margin: 1.4rem 0 0;
+    font-size: clamp(1.05rem, 1rem + 0.35vw, 1.25rem);
+    line-height: 1.55;
     color: var(--ink-2);
   }
   .hero-cta {
@@ -214,7 +213,7 @@ const numbers = [
     flex-wrap: wrap;
     align-items: center;
     gap: 1.5rem;
-    margin-top: 2.2rem;
+    margin-top: 2rem;
   }
 
   .numbers {
@@ -227,7 +226,7 @@ const numbers = [
     display: grid;
     align-content: start;
     gap: 0.35rem;
-    padding: clamp(1.4rem, 3vw, 2.2rem) clamp(1rem, 2vw, 1.6rem);
+    padding: clamp(1.4rem, 3vw, 2rem) clamp(1rem, 2vw, 1.6rem);
     border-left: 1px solid var(--line);
   }
   .num:first-child {
@@ -235,7 +234,7 @@ const numbers = [
     padding-left: 0;
   }
   .big-n {
-    font-size: clamp(2.2rem, 1.4rem + 2.6vw, 3.6rem);
+    font-size: clamp(2rem, 1.4rem + 2vw, 3rem);
     font-weight: 750;
     letter-spacing: -0.04em;
     line-height: 1;
@@ -249,83 +248,81 @@ const numbers = [
   }
 
   .block {
-    padding-top: clamp(4.5rem, 9vw, 7.5rem);
+    padding-top: clamp(4rem, 8vw, 6rem);
   }
-  .block-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: end;
-    gap: 1.5rem;
-    margin-bottom: clamp(1.6rem, 3vw, 2.4rem);
+  .feat,
+  .tiles {
+    margin-top: 1.2rem;
   }
-  .section-title {
-    margin-top: 0.6rem;
-    font-size: clamp(2rem, 1.3rem + 2.4vw, 3.4rem);
-    letter-spacing: -0.035em;
-    line-height: 1;
-  }
-  .pairs {
+  .tiles {
     display: grid;
-    gap: clamp(2rem, 4vw, 3rem);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(0.9rem, 1.6vw, 1.2rem);
   }
-  .pair {
+  .tile {
     display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-    gap: clamp(1rem, 2vw, 1.6rem);
-    align-items: start;
+    grid-template-rows: auto auto 1fr auto;
+    gap: 0.7rem;
+    padding: 1.4rem 1.5rem 1.3rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--card);
+    color: var(--ink);
+    transition: border-color 0.25s ease;
   }
-  .reading {
-    display: grid;
-    gap: 0.9rem;
+  .tile:hover {
+    border-color: color-mix(in srgb, var(--ink) 35%, transparent);
   }
-  .rl {
-    margin: 0.4rem 0 0;
+  .t-name {
     font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
     color: var(--muted);
   }
-  .sub {
-    max-width: 56ch;
-    margin: 0.8rem 0 0;
+  .t-line {
+    font-size: 1.25rem;
+    font-weight: 650;
+    letter-spacing: -0.015em;
+    line-height: 1.25;
+  }
+  .t-items {
+    display: grid;
+    align-content: start;
+    gap: 0.35rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.93rem;
+    line-height: 1.4;
     color: var(--ink-2);
   }
-  .lab-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: clamp(1rem, 2vw, 1.6rem);
+  .t-items li {
+    padding-left: 0.9rem;
+    position: relative;
   }
-
-  .posts {
-    border-bottom: 1px solid var(--line);
+  .t-items li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.6em;
+    width: 0.3rem;
+    height: 0.3rem;
+    border-radius: 50%;
+    background: var(--line);
   }
-
-  .offclock {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-    gap: clamp(2rem, 5vw, 4rem);
-    align-items: center;
-  }
-  .off-text {
-    margin: 0.8rem 0 0;
-    font-size: 1.1rem;
-    color: var(--ink-2);
-  }
-  .off-row {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1.5rem;
+  .t-more {
+    margin-top: 0.4rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--accent);
   }
 
   @media (max-width: 960px) {
-    .lab-grid {
+    .tiles {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
   @media (max-width: 860px) {
-    .pair,
-    .lab-grid,
-    .offclock {
-      grid-template-columns: 1fr;
-    }
     .numbers {
       grid-template-columns: 1fr 1fr;
     }
@@ -336,12 +333,10 @@ const numbers = [
     .num:nth-child(n + 3) {
       border-top: 1px solid var(--line);
     }
-    .off-row {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-    .block-head {
-      flex-direction: column;
-      align-items: start;
+  }
+  @media (max-width: 600px) {
+    .tiles {
+      grid-template-columns: 1fr;
     }
   }
 </style>
