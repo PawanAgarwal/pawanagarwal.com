@@ -5,9 +5,13 @@ import { APPEARANCES } from '../data/appearances';
 interface Props {
   // Links already shown elsewhere on the page (e.g. the featured card).
   skip?: string[];
+  // Leave out these kinds, e.g. ['Article'] on the Speaking page, where articles belong to Writing.
+  exclude?: string[];
 }
-const { skip = [] } = Astro.props;
-const appearances = APPEARANCES.filter((a) => !a.href || !skip.includes(a.href));
+const { skip = [], exclude = [] } = Astro.props;
+const appearances = APPEARANCES.filter(
+  (a) => (!a.href || !skip.includes(a.href)) && !exclude.includes(a.kind),
+);
 ---
 
 <ul class="appear">

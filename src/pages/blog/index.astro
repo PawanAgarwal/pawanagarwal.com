@@ -14,7 +14,7 @@ const elsewhere = posts.filter((p) => p.data.external).length;
     <h1 class="title" data-reveal style="--i:1">Writing</h1>
     <p class="intro" data-reveal style="--i:2">
       Articles published in Forbes and on company blogs, and short essays on AI agents and security, most of them first
-      posted on LinkedIn.
+      posted on LinkedIn. Talks and interviews are in <a href="/talks/">Speaking</a>.
     </p>
 
     <div class="feat">
@@ -74,6 +74,9 @@ const elsewhere = posts.filter((p) => p.data.external).length;
 </script>
 
 <style>
+  .intro a {
+    color: var(--accent);
+  }
   .feat {
     display: grid;
     gap: 1.2rem;
