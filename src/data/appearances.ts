@@ -5,12 +5,14 @@ export const APPEARANCES = [
     what: 'The Kubernetes moment for agents',
     where: 'Forbes Technology Council · 2026',
     href: 'https://www.forbes.com/councils/forbestechcouncil/2026/03/30/the-kubernetes-moment-for-agents/',
+    via: 'Forbes',
   },
   {
     kind: 'Article',
     what: 'The agents behind H1 Agentic Pentest: proven, scalable and benchmarked',
     where: 'HackerOne Blog · 2026',
     href: 'https://www.hackerone.com/blog/agentic-ptaas-security-architecture',
+    via: 'HackerOne',
   },
   {
     kind: 'Talk',
@@ -24,12 +26,14 @@ export const APPEARANCES = [
     what: 'Boosting Salesforce Einstein’s code-generating model performance with Amazon SageMaker',
     where: 'AWS Machine Learning Blog · 2024',
     href: 'https://aws.amazon.com/blogs/machine-learning/boosting-salesforce-einsteins-code-generating-model-performance-with-amazon-sagemaker',
+    via: 'AWS blog',
   },
   {
     kind: 'Interview',
     what: 'How SageMaker enhances Einstein’s LLM latency and throughput',
-    where: 'Salesforce Engineering · 2024',
+    where: 'Salesforce Engineering blog · 2024',
     href: 'https://engineering.salesforce.com/revolutionizing-ai-how-sagemaker-enhances-salesforce-einsteins-large-language-model-latency-and-throughput/',
+    via: 'Salesforce blog',
   },
   {
     kind: 'Talk',
@@ -50,7 +54,5 @@ export const APPEARANCES = [
     kind: 'Podcast',
     what: 'AI for Security, Security for AI',
     where: 'Battery Ventures, The Real World of AI',
-    href: 'https://www.linkedin.com/in/pawanagarwal2/recent-activity/all/',
-    via: 'LinkedIn',
   },
 ];
