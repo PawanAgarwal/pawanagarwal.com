@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import AsSeenIn from '../components/AsSeenIn.astro';
 import FeaturedWriting from '../components/FeaturedWriting.astro';
 import { APPEARANCES } from '../data/appearances';
-import { getFeatured, getLife, getPosts, getWork } from '../utils';
+import { getFeatured, getPosts, getWork } from '../utils';
 
 // Home is a summary: who Pawan is, a few numbers, one featured piece,
 // then one short teaser per section. The detail lives in each section.
@@ -13,14 +13,14 @@ const lab = allWork.filter((p) => p.data.kind === 'lab');
 const featured = await getFeatured();
 const headline = featured[0];
 const posts = await getPosts();
-const life = await getLife();
 const speaking = APPEARANCES.filter((a) => a.kind !== 'Article');
 
+// Same look as the six numbers on About.
 const numbers = [
-  { n: '25', label: 'years building software', note: 'Cisco, Microsoft, Salesforce, HackerOne' },
-  { n: '60+', label: 'engineers led', note: 'Salesforce AI Platform, 4 sites' },
-  { n: '100B+', label: 'AI predictions a day', note: 'on the platform behind Agentforce' },
-  { n: '88%', label: 'accurate findings', note: 'H1 Agentic Pentest at launch' },
+  { co: 'Career', n: '25 yrs', l: 'building software', s: 'Cisco, Microsoft, Salesforce, HackerOne' },
+  { co: 'Salesforce', n: '100B+', l: 'AI predictions a day', s: 'on the platform behind Agentforce' },
+  { co: 'Salesforce', n: '60+', l: 'engineers led', s: '4 sites across 3 countries' },
+  { co: 'HackerOne', n: '88%', l: 'accurate findings', s: 'from AI agents at launch' },
 ];
 
 const sections = [
@@ -28,42 +28,42 @@ const sections = [
     href: '/work/',
     name: 'Work',
     line: 'AI platforms and products I’ve led',
-    items: career.slice(0, 3).map((p) => `${p.data.title} · ${p.data.company}`),
+    hi: 'HackerOne, Salesforce Agentforce, Microsoft Azure',
     more: `${career.length} roles since 2001`,
   },
   {
     href: '/blog/',
     name: 'Writing',
-    line: 'Articles and essays on AI agents and security',
-    items: featured.slice(0, 3).map((p) => (p.data.source ? `${p.data.title} · ${p.data.source}` : p.data.title)),
+    line: 'Articles and essays on AI agents',
+    hi: 'Including “The Kubernetes moment for agents” in Forbes',
     more: `${posts.length} pieces`,
   },
   {
     href: '/talks/',
     name: 'Speaking',
     line: 'Conference talks, interviews and podcasts',
-    items: speaking.slice(0, 3).map((a) => `${a.where.split(' · ')[0]}`),
+    hi: 'AWS re:Invent, NVIDIA GTC and a Battery Ventures podcast',
     more: `${speaking.length} appearances`,
   },
   {
     href: '/lab/',
     name: 'Lab',
-    line: 'Side projects, with the charts and the code',
-    items: lab.map((p) => p.data.title),
+    line: 'Side projects, with charts and code',
+    hi: 'A 60× speed-up, a trend strategy and a team of AI agents',
     more: `${lab.length} projects`,
   },
   {
     href: '/about/',
     name: 'About',
     line: 'My visual resume',
-    items: ['Career timeline, 2001 to today', 'Results at HackerOne and Salesforce', 'Education and recognition'],
+    hi: 'Career timeline, results and education',
     more: 'Read the resume',
   },
   {
     href: '/life/',
     name: 'Life',
     line: 'Off the clock',
-    items: life.map((l) => l.data.title),
+    hi: 'Robotics judging and travel',
     more: 'Travel, robotics and fun',
   },
 ];
@@ -72,6 +72,7 @@ const sections = [
 <Base>
   <!-- HERO: who, in one line -->
   <section class="container hero">
+    <div class="hero-text">
     {
       headline && (
         <a
@@ -86,28 +87,52 @@ const sections = [
         </a>
       )
     }
-    <p class="name" data-reveal style="--i:1">Pawan Agarwal</p>
-    <h1 data-reveal style="--i:2">
-      I build AI agents that find security flaws, <span class="soft">and the guardrails that keep them in bounds.</span>
-    </h1>
+    <h1 data-reveal style="--i:1">Pawan Agarwal</h1>
+    <p class="tagline" data-reveal style="--i:2">Building the agents, and the platforms they run on.</p>
     <p class="lede" data-reveal style="--i:3">
-      Vice President of AI at HackerOne. Before that, I led the 60+ engineer AI platform behind Salesforce Einstein and
-      Agentforce.
+      VP of AI at HackerOne. Before that, the AI platform behind Salesforce Einstein and Agentforce.
     </p>
     <div class="hero-cta" data-reveal style="--i:4">
       <a href="/work/" class="btn">See the work</a>
       <a href="/about/" class="link-arrow">Visual resume <span aria-hidden="true">→</span></a>
     </div>
+    </div>
+    <figure class="stack" data-reveal style="--i:3">
+      <svg viewBox="0 0 440 330" role="img" aria-label="What I build: AI agents on top of a platform for training, inference, reasoning and model access, on top of models and cloud">
+        <text class="cap" x="20" y="24">Agents</text>
+        {[['Pentest agents', 'HackerOne'], ['Agentforce', 'Salesforce']].map(([n, w], i) => (
+          <g>
+            <rect class="box" x={20 + i * 204} y="36" width="196" height="58" rx="9" />
+            <text class="bn" x={118 + i * 204} y="62" text-anchor="middle">{n}</text>
+            <text class="bw" x={118 + i * 204} y="81" text-anchor="middle">{w}</text>
+          </g>
+        ))}
+        <line class="w" x1="220" y1="94" x2="220" y2="124" />
+        <text class="cap" x="20" y="120">Platform</text>
+        {['Training', 'Inference', 'Reasoning', 'AI gateway'].map((n, i) => (
+          <g>
+            <rect class="box" x={20 + i * 102} y="132" width="94" height="58" rx="9" />
+            <text class="bn sm" x={67 + i * 102} y="166" text-anchor="middle">{n}</text>
+          </g>
+        ))}
+        <line class="w" x1="220" y1="190" x2="220" y2="220" />
+        <text class="cap" x="20" y="216">Models</text>
+        <rect class="band" x="20" y="228" width="400" height="50" rx="9" />
+        <text class="bw" x="220" y="258" text-anchor="middle">Foundation models · open models · cloud</text>
+        <text class="foot" x="20" y="314">What I build: agents, and the platform under them.</text>
+      </svg>
+    </figure>
   </section>
 
-  <!-- NUMBERS -->
-  <section class="container numbers" aria-label="Career in numbers">
+  <!-- NUMBERS, in the visual-resume style -->
+  <section class="container nums" aria-label="Career in numbers">
     {
-      numbers.map((s, i) => (
-        <div class="num" data-reveal style={`--i:${i}`}>
-          <span class="big-n">{s.n}</span>
-          <span class="n-label">{s.label}</span>
-          <span class="n-note">{s.note}</span>
+      numbers.map((t, i) => (
+        <div class="tile-n" data-reveal style={`--i:${i}`}>
+          <span class="co mono">{t.co}</span>
+          <span class="n">{t.n}</span>
+          <span class="l">{t.l}</span>
+          <span class="s">{t.s}</span>
         </div>
       ))
     }
@@ -132,11 +157,7 @@ const sections = [
           <a href={s.href} class="tile" data-reveal style={`--i:${i % 3}`}>
             <span class="t-name mono">{s.name}</span>
             <span class="t-line">{s.line}</span>
-            <ul class="t-items">
-              {s.items.map((it) => (
-                <li>{it}</li>
-              ))}
-            </ul>
+            <span class="t-hi">{s.hi}</span>
             <span class="t-more">
               {s.more} <span aria-hidden="true">→</span>
             </span>
@@ -149,8 +170,59 @@ const sections = [
 
 <style>
   .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: clamp(2rem, 4vw, 4rem);
+    align-items: end;
     padding-top: clamp(8rem, 16vw, 11rem);
     padding-bottom: clamp(2.5rem, 5vw, 4rem);
+  }
+  .stack {
+    margin: 0;
+    padding: 1.2rem 1.2rem 0.6rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--bg-2);
+  }
+  .stack svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .stack .cap {
+    font: 600 11px var(--font-mono, monospace);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    fill: var(--muted);
+  }
+  .stack .box {
+    fill: var(--card);
+    stroke: color-mix(in srgb, var(--ink) 30%, transparent);
+    stroke-width: 1.25;
+  }
+  .stack .band {
+    fill: var(--card);
+    stroke: var(--line);
+  }
+  .stack .bn {
+    font-size: 15px;
+    font-weight: 650;
+    fill: var(--ink);
+  }
+  .stack .bn.sm {
+    font-size: 13.5px;
+  }
+  .stack .bw {
+    font-size: 13px;
+    fill: var(--ink-2);
+  }
+  .stack .w {
+    stroke: color-mix(in srgb, var(--ink) 40%, transparent);
+    stroke-width: 1.5;
+  }
+  .stack .foot {
+    font-size: 12.5px;
+    fill: var(--muted);
   }
   .news {
     display: inline-flex;
@@ -186,20 +258,19 @@ const sections = [
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .name {
-    margin: 0 0 1rem;
-    font-size: 1.05rem;
-    font-weight: 650;
-    color: var(--accent);
-  }
   h1 {
-    max-width: 22ch;
-    font-size: clamp(2.3rem, 1.2rem + 3.6vw, 4.4rem);
-    line-height: 1.04;
-    letter-spacing: -0.04em;
+    font-size: clamp(3rem, 1.2rem + 6.5vw, 6.4rem);
+    line-height: 0.95;
+    letter-spacing: -0.045em;
   }
-  .soft {
-    color: var(--muted);
+  .tagline {
+    max-width: 26ch;
+    margin: 1.1rem 0 0;
+    font-size: clamp(1.4rem, 1rem + 1.6vw, 2.2rem);
+    font-weight: 650;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+    color: var(--accent);
   }
   .lede {
     max-width: 58ch;
@@ -216,33 +287,46 @@ const sections = [
     margin-top: 2rem;
   }
 
-  .numbers {
+  .nums {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    border-top: 1px solid var(--line);
-    border-bottom: 1px solid var(--line);
+    gap: 0.9rem;
   }
-  .num {
+  .tile-n {
+    position: relative;
     display: grid;
     align-content: start;
-    gap: 0.35rem;
-    padding: clamp(1.4rem, 3vw, 2rem) clamp(1rem, 2vw, 1.6rem);
-    border-left: 1px solid var(--line);
+    gap: 0.2rem;
+    padding: 1.2rem 1.2rem 1.2rem 1.6rem;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--card);
   }
-  .num:first-child {
-    border-left: 0;
-    padding-left: 0;
+  .tile-n::before {
+    content: '';
+    position: absolute;
+    left: 0.7rem;
+    top: 1.1rem;
+    bottom: 1.1rem;
+    width: 3px;
+    border-radius: 2px;
+    background: var(--accent);
   }
-  .big-n {
-    font-size: clamp(2rem, 1.4rem + 2vw, 3rem);
-    font-weight: 750;
-    letter-spacing: -0.04em;
-    line-height: 1;
+  .tile-n .co {
+    font-size: 0.72rem;
+    color: var(--muted);
   }
-  .n-label {
+  .tile-n .n {
+    margin-top: 0.3rem;
+    font-size: clamp(1.9rem, 1.3rem + 1.6vw, 2.5rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+  }
+  .tile-n .l {
     font-weight: 600;
   }
-  .n-note {
+  .tile-n .s {
     font-size: 0.88rem;
     color: var(--muted);
   }
@@ -262,6 +346,7 @@ const sections = [
   .tile {
     display: grid;
     grid-template-rows: auto auto 1fr auto;
+    min-height: 11rem;
     gap: 0.7rem;
     padding: 1.4rem 1.5rem 1.3rem;
     border: 1px solid var(--line);
@@ -285,30 +370,10 @@ const sections = [
     letter-spacing: -0.015em;
     line-height: 1.25;
   }
-  .t-items {
-    display: grid;
-    align-content: start;
-    gap: 0.35rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
+  .t-hi {
     font-size: 0.93rem;
-    line-height: 1.4;
-    color: var(--ink-2);
-  }
-  .t-items li {
-    padding-left: 0.9rem;
-    position: relative;
-  }
-  .t-items li::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 0.6em;
-    width: 0.3rem;
-    height: 0.3rem;
-    border-radius: 50%;
-    background: var(--line);
+    line-height: 1.45;
+    color: var(--muted);
   }
   .t-more {
     margin-top: 0.4rem;
@@ -323,15 +388,11 @@ const sections = [
     }
   }
   @media (max-width: 860px) {
-    .numbers {
+    .hero {
+      grid-template-columns: 1fr;
+    }
+    .nums {
       grid-template-columns: 1fr 1fr;
-    }
-    .num:nth-child(3) {
-      border-left: 0;
-      padding-left: 0;
-    }
-    .num:nth-child(n + 3) {
-      border-top: 1px solid var(--line);
     }
   }
   @media (max-width: 600px) {

@@ -53,6 +53,8 @@ export const APPEARANCES = [
   {
     kind: 'Podcast',
     what: 'AI for Security, Security for AI',
-    where: 'Battery Ventures, The Real World of AI',
+    where: 'Battery Ventures, The Real World of AI · 2025',
+    href: 'https://podcasts.apple.com/us/podcast/5-ai-for-security-security-for-ai-from-salesforce-to/id1836177317?i=1000742479577',
+    via: 'Apple Podcasts',
   },
 ];
