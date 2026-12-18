@@ -1,6 +1,5 @@
 ---
 import type { CollectionEntry } from 'astro:content';
-import { STAGES } from '../consts';
 import { formatDate, readingTime } from '../utils';
 import Placeholder from './Placeholder.astro';
 
@@ -9,8 +8,7 @@ interface Props {
   index?: number;
 }
 const { post, index = 0 } = Astro.props;
-const { title, description, pubDate, stage, tags, placeholder, external, source, featured } = post.data;
-const s = STAGES[stage];
+const { title, description, pubDate, placeholder, external, source } = post.data;
 const href = external ?? `/blog/${post.id}/`;
 ---
 
@@ -19,7 +17,7 @@ const href = external ?? `/blog/${post.id}/`;
   class="row"
   style={`--i:${index}`}
   data-reveal
-  data-cursor={external ? 'Open' : 'Read'}
+ 
   {...external ? { target: '_blank', rel: 'noopener' } : {}}
 >
   <span class="date mono">{formatDate(pubDate, 'short')}</span>
@@ -28,17 +26,7 @@ const href = external ?? `/blog/${post.id}/`;
     <span class="desc">{description}</span>
   </span>
   <span class="side">
-    {
-      external ? (
-        <span class="pill ext">On {source ?? 'the web'} ↗</span>
-      ) : (
-        <span class="pill stage" title={s.hint}>
-          <span aria-hidden="true">{s.icon}</span> {s.label}
-        </span>
-      )
-    }
-    {featured !== undefined && <span class="pill star">★ Featured</span>}
-    {tags[0] && <span class="pill">#{tags[0]}</span>}
+    <span class:list={['kind mono', { out: external }]}>{external ? `On ${source ?? 'the web'} ↗` : 'Essay'}</span>
     {!external && <span class="mono read">{readingTime(post.body ?? '')}</span>}
     {placeholder && <Placeholder tag />}
   </span>
@@ -108,6 +96,13 @@ const href = external ?? `/blog/${post.id}/`;
     align-items: center;
     gap: 0.4rem;
     max-width: 22rem;
+  }
+  .kind {
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+  .kind.out {
+    color: var(--accent);
   }
   .star {
     background: var(--lime);

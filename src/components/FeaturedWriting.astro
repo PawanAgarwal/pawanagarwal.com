@@ -1,68 +1,24 @@
 ---
-// The standout pieces of writing: one big lead card plus a stack of smaller ones.
-// variant="lead" shows only the lead card (used on Work).
-import { getFeatured, formatDate } from '../utils';
+// Featured writing: the lead piece wide, the rest in a grid, all with cover diagrams.
+// variant="lead" shows only the lead piece.
+import WritingCard from './WritingCard.astro';
+import { getFeatured } from '../utils';
 
 interface Props {
   variant?: 'full' | 'lead';
 }
 const { variant = 'full' } = Astro.props;
-const featured = await getFeatured();
-const [lead, ...rest] = featured;
-const side = variant === 'full' ? rest.slice(0, 3) : [];
-
-const hrefOf = (p: (typeof featured)[number]) => p.data.external ?? `/blog/${p.id}/`;
-const venueOf = (p: (typeof featured)[number]) =>
-  p.data.external ? `Published in ${p.data.source}` : p.data.originally ? 'Essay' : 'Essay';
-const ext = (p: (typeof featured)[number]) =>
-  p.data.external ? { target: '_blank', rel: 'noopener' } : {};
+const [lead, ...rest] = await getFeatured();
 ---
 
 {
   lead && (
-    <div class:list={['featured', variant]}>
-      <a href={hrefOf(lead)} class="lead" data-reveal {...ext(lead)}>
-        <span class="masthead serif" aria-hidden="true">
-          {lead.data.source ?? 'Essay'}
-        </span>
-        <span class="top">
-          <span class="badge mono">
-            <span class="dot" aria-hidden="true" />
-            {venueOf(lead)}
-          </span>
-          <span class="mono date">{formatDate(lead.data.pubDate)}</span>
-        </span>
-        <span class="lead-title">{lead.data.title}</span>
-        {lead.data.pull && <span class="pull serif">“{lead.data.pull}”</span>}
-        <span class="lead-desc">{lead.data.description}</span>
-        {lead.data.points && (
-          <span class="points">
-            {lead.data.points.map((pt, i) => (
-              <span class="point">
-                <span class="mono">{String(i + 1).padStart(2, '0')}</span> {pt}
-              </span>
-            ))}
-          </span>
-        )}
-        <span class="cta">
-          Read {lead.data.external ? `on ${lead.data.source}` : 'the essay'} <span aria-hidden="true">↗</span>
-        </span>
-      </a>
-
-      {side.length > 0 && (
-        <div class="side">
-          {side.map((p, i) => (
-            <a href={hrefOf(p)} class="mini" data-reveal style={`--i:${i + 1}`} {...ext(p)}>
-              <span class="top">
-                <span class:list={['badge mono', { ext: p.data.external }]}>{venueOf(p)}</span>
-                <span class="mono date">{formatDate(p.data.pubDate, 'short')}</span>
-              </span>
-              <span class="mini-title">{p.data.title}</span>
-              <span class:list={[p.data.pull ? 'pull serif' : 'mini-desc']}>
-                {p.data.pull ? `“${p.data.pull}”` : p.data.description}
-              </span>
-              <span class="arrow" aria-hidden="true">↗</span>
-            </a>
+    <div class="fw">
+      <WritingCard post={lead} wide />
+      {variant === 'full' && rest.length > 0 && (
+        <div class="grid">
+          {rest.map((p, i) => (
+            <WritingCard post={p} index={i + 1} />
           ))}
         </div>
       )}
@@ -71,194 +27,13 @@ const ext = (p: (typeof featured)[number]) =>
 }
 
 <style>
-  .featured {
+  .fw {
     display: grid;
-    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-    gap: 1.2rem;
+    gap: clamp(1rem, 2vw, 1.4rem);
   }
-  .featured.lead {
-    grid-template-columns: 1fr;
-  }
-  a {
-    color: inherit;
-    text-decoration: none;
-  }
-  .top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 1rem;
-  }
-  .badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    font-size: 0.72rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
-  .date {
-    font-size: 0.72rem;
-    opacity: 0.7;
-  }
-
-  /* Lead card: inverted colours so it reads as the headline piece in either theme. */
-  .lead {
-    position: relative;
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-    gap: 1.3rem;
-    min-height: 30rem;
-    padding: clamp(1.6rem, 3.5vw, 3rem);
-    border-radius: calc(var(--radius) + 8px);
-    background: var(--ink);
-    color: var(--bg);
-    isolation: isolate;
-  }
-  .masthead {
-    position: absolute;
-    right: -0.04em;
-    bottom: -0.2em;
-    z-index: -1;
-    font-size: clamp(7rem, 16vw, 15rem);
-    line-height: 1;
-    letter-spacing: -0.04em;
-    color: var(--accent);
-    opacity: 0.12;
-    pointer-events: none;
-  }
-  .lead .badge {
-    padding: 0.45rem 0.8rem;
-    border-radius: 99px;
-    background: var(--accent);
-    color: var(--accent-ink);
-    font-weight: 600;
-  }
-  .dot {
-    width: 0.5rem;
-    height: 0.5rem;
-    border-radius: 50%;
-    background: currentColor;
-  }
-  @keyframes pulse {
-    50% {
-      opacity: 0.25;
-    }
-  }
-  .lead-title {
-    margin-top: auto;
-    max-width: 14ch;
-    font-size: clamp(2.2rem, 1.2rem + 3vw, 3.8rem);
-    font-weight: 750;
-    line-height: 0.92;
-    letter-spacing: -0.045em;
-  }
-  .lead .pull {
-    max-width: 30ch;
-    font-size: clamp(1.4rem, 1.1rem + 1vw, 2rem);
-    line-height: 1.15;
-    color: color-mix(in srgb, var(--accent) 40%, var(--bg));
-  }
-  .lead-desc {
-    max-width: 52ch;
-    opacity: 0.78;
-  }
-  .points {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-  }
-  .point {
-    padding: 0.45rem 0.8rem;
-    border: 1px solid color-mix(in srgb, var(--bg) 25%, transparent);
-    border-radius: 99px;
-    font-size: 0.88rem;
-    transition: background 0.3s, color 0.3s;
-  }
-  .point .mono {
-    opacity: 0.55;
-    font-size: 0.72rem;
-  }
-  .lead:hover .point {
-    border-color: color-mix(in srgb, var(--bg) 45%, transparent);
-  }
-  .cta {
-    align-self: flex-start;
-    padding: 0.85rem 1.3rem;
-    border-radius: 99px;
-    background: var(--bg);
-    color: var(--ink);
-    font-weight: 650;
-    transition: transform 0.4s var(--ease-spring), background 0.3s;
-  }
-  .lead:hover .cta {
-    background: var(--accent);
-    color: var(--accent-ink);
-    transform: translateX(4px);
-  }
-
-  /* Side stack */
-  .side {
+  .grid {
     display: grid;
-    gap: 1.2rem;
-  }
-  .mini {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: 0.8rem;
-    padding: 1.5rem 3.2rem 1.5rem 1.5rem;
-    border-radius: var(--radius);
-    background: var(--card);
-    border: 1px solid var(--line);
-    transition: transform 0.5s var(--ease-out), border-color 0.3s, background 0.3s;
-  }
-  .mini:hover {
-    border-color: var(--ink);
-  }
-  .mini .badge {
-    color: var(--muted);
-  }
-  .mini .badge.ext {
-    color: var(--accent);
-  }
-  .mini-title {
-    font-size: clamp(1.25rem, 1rem + 0.7vw, 1.6rem);
-    font-weight: 700;
-    line-height: 1.05;
-    letter-spacing: -0.03em;
-  }
-  .mini .pull {
-    font-size: 1.2rem;
-    line-height: 1.2;
-    color: var(--ink-2);
-  }
-  .mini-desc {
-    color: var(--muted);
-    font-size: 0.95rem;
-  }
-  .mini .arrow {
-    position: absolute;
-    right: 1.4rem;
-    bottom: 1.4rem;
-    font-size: 1.3rem;
-    transition: transform 0.4s var(--ease-spring), color 0.3s;
-  }
-  .mini:hover .arrow {
-    color: var(--accent);
-    transform: translate(3px, -3px);
-  }
-
-  @media (max-width: 900px) {
-    .featured {
-      grid-template-columns: 1fr;
-    }
-    .lead {
-      min-height: 0;
-    }
-    .lead-title {
-      margin-top: 2rem;
-    }
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+    gap: clamp(1rem, 2vw, 1.4rem);
   }
 </style>

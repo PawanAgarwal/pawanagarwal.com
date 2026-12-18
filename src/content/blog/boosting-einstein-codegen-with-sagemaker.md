@@ -5,4 +5,7 @@ pubDate: 2024-07-24
 tags: [inference, llms]
 external: https://aws.amazon.com/blogs/machine-learning/boosting-salesforce-einsteins-code-generating-model-performance-with-amazon-sagemaker
 source: AWS
+featured: 5
+cover: codegen
+related: salesforce-agentforce-platform
 ---

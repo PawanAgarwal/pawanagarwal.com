@@ -7,6 +7,12 @@ export const APPEARANCES = [
     href: 'https://www.forbes.com/councils/forbestechcouncil/2026/03/30/the-kubernetes-moment-for-agents/',
   },
   {
+    kind: 'Article',
+    what: 'The agents behind H1 Agentic Pentest: proven, scalable and benchmarked',
+    where: 'HackerOne Blog · 2026',
+    href: 'https://www.hackerone.com/blog/agentic-ptaas-security-architecture',
+  },
+  {
     kind: 'Talk',
     what: 'Custom Model Import on Amazon Bedrock: cutting LLM hosting costs by 50%+, with AWS',
     where: 'AWS re:Invent · 2024',

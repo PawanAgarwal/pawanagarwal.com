@@ -70,7 +70,7 @@ const yearTicks = eq
           return (
             <g>
               <line class="wire" x1={x + 63} y1="78" x2={x + 63} y2="104" />
-              <rect class:list={[i === 3 ? 'pill-acc' : 'pill']} x={x} y="104" width="126" height="120" rx="8" />
+              <rect class="pill" x={x} y="104" width="126" height="120" rx="8" />
               <text class="pn" x={x + 63} y="140" text-anchor="middle">{n}</text>
               <text class="ps" x={x + 63} y="170" text-anchor="middle">{a}</text>
               <text class="ps" x={x + 63} y="190" text-anchor="middle">{b}</text>
@@ -92,7 +92,7 @@ const yearTicks = eq
         <rect class="pill" x="40" y="150" width="110" height="64" rx="8" />
         <text class="pn" x="95" y="188" text-anchor="middle">Query</text>
         <line class="wire arrow" x1="150" y1="182" x2="196" y2="182" />
-        <rect class="pill-acc" x="196" y="150" width="130" height="64" rx="8" />
+        <rect class="pill" x="196" y="150" width="130" height="64" rx="8" />
         <text class="pn" x="261" y="179" text-anchor="middle">Router</text>
         <text class="ps" x="261" y="199" text-anchor="middle">+ ML ranking</text>
         <line class="wire arrow" x1="326" y1="182" x2="372" y2="182" />
@@ -133,9 +133,9 @@ const yearTicks = eq
           ['Windows Phone 7', 'file system · kernel · location', '2008–10', true],
           ['VPN, Windows 7 & Server 2008', 'SSTP · IKE tunnelling', '2005–08', false],
           ['IPv6 for VPN', 'IPv6 VPN server · DHCPv6 relay · PPPv6', '2002–05', false],
-        ].map(([n, d, y, a], i) => (
+        ].map(([n, d, y], i) => (
           <g>
-            <rect class:list={[a ? 'pill-acc' : 'pill']} x="40" y={84 + i * 76} width="520" height="64" rx="8" />
+            <rect class="pill" x="40" y={84 + i * 76} width="520" height="64" rx="8" />
             <text class="pn" x="60" y={112 + i * 76}>{n}</text>
             <text class="ps" x="60" y={134 + i * 76}>{d}</text>
             <text class="s" x="540" y={122 + i * 76} text-anchor="end">{y}</text>
@@ -200,7 +200,7 @@ const yearTicks = eq
             <text class="pn" x={x as number} y="252" text-anchor="middle">{n}</text>
           </g>
         ))}
-        <rect class="pill-acc" x="220" y="84" width="160" height="56" rx="8" />
+        <rect class="pill" x="220" y="84" width="160" height="56" rx="8" />
         <text class="pn" x="300" y="110" text-anchor="middle">PM agent</text>
         <text class="ps" x="300" y="129" text-anchor="middle">plans & dispatches</text>
         <rect class="band" x="440" y="84" width="120" height="56" rx="8" />

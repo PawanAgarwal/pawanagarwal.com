@@ -26,6 +26,10 @@ const blog = defineCollection({
     pull: z.string().optional(),
     // Key ideas shown as chips on the lead featured card.
     points: z.array(z.string()).optional(),
+    // Cover diagram for featured cards (see ArticleCover.astro).
+    cover: z.string().optional(),
+    // The work project this piece relates to, so Home can show them together.
+    related: z.string().optional(),
   }),
 });
 

@@ -8,4 +8,6 @@ source: Forbes
 featured: 1
 pull: We solved container orchestration a decade ago. We haven't solved agent orchestration.
 points: [Scaling sub-agents, Headless authentication, Tool-chain visibility, State recovery, Cost tracking]
+cover: k8s
+related: salesforce-agentforce-platform
 ---

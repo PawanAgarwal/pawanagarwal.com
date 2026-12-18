@@ -1,0 +1,67 @@
+---
+import Base from '../../layouts/Base.astro';
+import FeaturedWriting from '../../components/FeaturedWriting.astro';
+import TalksList from '../../components/TalksList.astro';
+import { getFeatured } from '../../utils';
+
+const lead = (await getFeatured())[0];
+---
+
+<Base
+  title="Talks & press"
+  description="Talks, articles, interviews and podcasts by Pawan Agarwal: Forbes, AWS re:Invent, NVIDIA GTC and more."
+>
+  <section class="container page">
+    <p class="eyebrow" data-reveal>Talks & press</p>
+    <h1 class="title" data-reveal style="--i:1">Talks & press</h1>
+    <p class="intro" data-reveal style="--i:2">
+      Where I’ve spoken or written about the work: conference talks with AWS and NVIDIA, articles and interviews.
+    </p>
+  </section>
+
+  <section class="container block">
+    <h2 class="sub" data-reveal>Latest</h2>
+    <FeaturedWriting variant="lead" />
+  </section>
+
+  <section class="container block">
+    <h2 class="sub" data-reveal>Everything</h2>
+    <TalksList skip={lead?.data.external ? [lead.data.external] : []} />
+    <p class="more">
+      <strong>Podcast:</strong> Battery Ventures, The Real World of AI: “AI for Security, Security for AI.”
+    </p>
+  </section>
+</Base>
+
+<style>
+  .page {
+    padding-top: clamp(8rem, 16vw, 11rem);
+  }
+  .title {
+    margin-top: 1rem;
+    font-size: clamp(2.8rem, 1rem + 6vw, 6.5rem);
+    line-height: 0.95;
+    letter-spacing: -0.045em;
+  }
+  .intro {
+    max-width: 52ch;
+    margin: 1.6rem 0 0;
+    font-size: clamp(1.1rem, 1rem + 0.5vw, 1.35rem);
+    color: var(--ink-2);
+  }
+  .block {
+    padding-top: clamp(3rem, 6vw, 4.5rem);
+  }
+  .sub {
+    margin-bottom: 1.4rem;
+    font-size: clamp(1.5rem, 1.1rem + 1.2vw, 2.1rem);
+    letter-spacing: -0.03em;
+  }
+  .more {
+    margin: 1.4rem 0 0;
+    color: var(--ink-2);
+  }
+  .more strong {
+    color: var(--ink);
+  }
+</style>

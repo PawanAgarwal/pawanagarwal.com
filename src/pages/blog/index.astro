@@ -1,20 +1,20 @@
 ---
 import Base from '../../layouts/Base.astro';
 import PostRow from '../../components/PostRow.astro';
-import { STAGES } from '../../consts';
 import { getPosts } from '../../utils';
 import FeaturedWriting from '../../components/FeaturedWriting.astro';
 
 const posts = await getPosts();
-const tags = [...new Set(posts.flatMap((p) => p.data.tags))].sort();
+const elsewhere = posts.filter((p) => p.data.external).length;
 ---
 
-<Base title="Writing" description="Notes, essays and experiments by Pawan Agarwal.">
+<Base title="Writing" description="Articles and short essays by Pawan Agarwal on AI agents, AI platforms and security.">
   <section class="container page">
-    <p class="eyebrow" data-reveal>The garden · {posts.length} {posts.length === 1 ? 'post' : 'posts'}</p>
+    <p class="eyebrow" data-reveal>Writing · {posts.length} pieces</p>
     <h1 class="title" data-reveal style="--i:1">Writing</h1>
     <p class="intro" data-reveal style="--i:2">
-      Notes that grow over time. Some are rough sketches, some are finished essays. The badge on each one tells you which.
+      Articles published in Forbes and on company blogs, and short essays on AI agents and security, most of them first
+      posted on LinkedIn.
     </p>
 
     <div class="feat">
@@ -22,32 +22,12 @@ const tags = [...new Set(posts.flatMap((p) => p.data.tags))].sort();
       <FeaturedWriting />
     </div>
 
-    <h2 class="all-h" data-reveal>Everything <em class="serif">in the garden</em></h2>
+    <h2 class="all-h" data-reveal>All writing</h2>
 
     <div class="filters" data-reveal style="--i:3" role="group" aria-label="Filter posts">
       <button type="button" class="chip active" data-filter="all">All</button>
-      {
-        Object.entries(STAGES).map(([k, s]) => (
-          <button type="button" class="chip" data-filter={`stage:${k}`}>
-            <span aria-hidden="true">{s.icon}</span> {s.label}
-          </button>
-        ))
-      }
-      {
-        posts.some((p) => p.data.external) && (
-          <button type="button" class="chip" data-filter="stage:elsewhere">
-            ↗ Published elsewhere
-          </button>
-        )
-      }
-      <span class="sep" aria-hidden="true"></span>
-      {
-        tags.map((t) => (
-          <button type="button" class="chip" data-filter={`tag:${t}`}>
-            #{t}
-          </button>
-        ))
-      }
+      <button type="button" class="chip" data-filter="stage:elsewhere">Published elsewhere ({elsewhere})</button>
+      <button type="button" class="chip" data-filter="stage:essay">Essays ({posts.length - elsewhere})</button>
     </div>
 
     <div class="posts">
@@ -55,7 +35,7 @@ const tags = [...new Set(posts.flatMap((p) => p.data.tags))].sort();
         posts.map((post, i) => (
           <div
             class="item"
-            data-stage={post.data.external ? 'elsewhere' : post.data.stage}
+            data-stage={post.data.external ? 'elsewhere' : 'essay'}
             data-tags={post.data.tags.join(' ')}
           >
             <PostRow post={post} index={i} />

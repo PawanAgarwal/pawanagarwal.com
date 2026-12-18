@@ -1,0 +1,136 @@
+---
+// One piece of writing with its cover diagram. `wide` lays cover and text side by side.
+import type { CollectionEntry } from 'astro:content';
+import ArticleCover from './ArticleCover.astro';
+import { formatDate } from '../utils';
+
+interface Props {
+  post: CollectionEntry<'blog'>;
+  wide?: boolean;
+  compact?: boolean;
+  index?: number;
+}
+const { post, wide = false, compact = false, index = 0 } = Astro.props;
+const { title, description, pubDate, external, source, originally, pull, cover } = post.data;
+const href = external ?? `/blog/${post.id}/`;
+const kind = external ? `Published in ${source}` : originally ? `Essay · first on ${originally}` : 'Essay';
+---
+
+<a
+  href={href}
+  class:list={['wc', { wide, compact }]}
+  style={`--i:${index}`}
+  data-reveal
+  {...(external ? { target: '_blank', rel: 'noopener' } : {})}
+>
+  {cover && (
+    <span class="pic">
+      <ArticleCover cover={cover} />
+    </span>
+  )}
+  <span class="txt">
+    <span class="kind mono">
+      <span class:list={['dot', { ext: external }]} aria-hidden="true"></span>
+      {kind} · {formatDate(pubDate, 'short')}
+    </span>
+    <span class="title">{title}</span>
+    {!compact && <span class="desc">{wide && pull ? `“${pull}”` : description}</span>}
+    <span class="go">{external ? `Read on ${source} ↗` : 'Read the essay →'}</span>
+  </span>
+</a>
+
+<style>
+  .wc {
+    display: grid;
+    align-content: start;
+    gap: 1rem;
+    padding: 0.7rem 0.7rem 1.3rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--card);
+    color: inherit;
+    transition: border-color 0.25s ease, opacity 0.5s ease-out, transform 0.5s ease-out;
+  }
+  .wc:hover {
+    border-color: color-mix(in srgb, var(--ink) 35%, transparent);
+  }
+  .pic {
+    display: block;
+    overflow: hidden;
+    border-radius: calc(var(--radius) - 6px);
+  }
+  .txt {
+    display: grid;
+    gap: 0.5rem;
+    padding-inline: 0.6rem;
+  }
+  .kind {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.72rem;
+    color: var(--muted);
+  }
+  .dot {
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--ink) 30%, transparent);
+  }
+  .dot.ext {
+    background: var(--accent);
+  }
+  .title {
+    font-size: clamp(1.25rem, 1rem + 0.7vw, 1.6rem);
+    font-weight: 700;
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+  }
+  .desc {
+    color: var(--ink-2);
+  }
+  .go {
+    margin-top: 0.3rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--accent);
+  }
+  @media (min-width: 861px) {
+    .wide {
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+      align-items: center;
+      gap: 2rem;
+      padding-right: 2rem;
+    }
+    .wide .title {
+      font-size: clamp(1.7rem, 1.1rem + 1.6vw, 2.5rem);
+    }
+    .wide .desc {
+      font-family: var(--font-serif);
+      font-size: 1.35rem;
+      line-height: 1.25;
+    }
+  }
+  .compact {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 1rem;
+    padding: 0.6rem;
+  }
+  .compact .txt {
+    padding-inline: 0 0.4rem;
+    gap: 0.35rem;
+  }
+  .compact .title {
+    font-size: 1.08rem;
+  }
+  .compact .go {
+    font-size: 0.82rem;
+    margin-top: 0;
+  }
+  @media (max-width: 480px) {
+    .compact {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

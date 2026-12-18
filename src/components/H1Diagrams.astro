@@ -28,7 +28,7 @@ const steps = [
           return (
             <g>
               {i > 0 && <path class="wire" d={`M${x - 26} 106H${x - 4}`} marker-end="url(#h1-arrow)" />}
-              <rect class:list={[i === 1 ? 'box-acc' : 'box']} x={x} y="44" width="168" height="128" rx="8" />
+              <rect class="box" x={x} y="44" width="168" height="128" rx="8" />
               <text class="s" x={x + 14} y="68">{date}</text>
               <text class="n" x={x + 14} y="92">{name}</text>
               {lines.map((l, j) => (
