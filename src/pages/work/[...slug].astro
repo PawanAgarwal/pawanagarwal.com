@@ -15,7 +15,7 @@ export async function getStaticPaths() {
 
 const { project, nextProject } = Astro.props;
 const { Content } = await render(project);
-const { title, summary, year, role, tags, color, link, placeholder } = project.data;
+const { title, summary, year, role, company, tags, color, link, placeholder, stats } = project.data;
 ---
 
 <Base title={title} description={summary}>
@@ -25,7 +25,8 @@ const { title, summary, year, role, tags, color, link, placeholder } = project.d
       <h1 transition:name={`work-title-${project.id}`}>{title}</h1>
       <p class="summary" data-reveal>{summary}</p>
       <dl class="facts" data-reveal style="--i:1">
-        <div><dt class="mono">Year</dt><dd>{year}</dd></div>
+        <div><dt class="mono">Company</dt><dd>{company}</dd></div>
+        <div><dt class="mono">Years</dt><dd>{year}</dd></div>
         <div><dt class="mono">Role</dt><dd>{role}</dd></div>
         <div><dt class="mono">Focus</dt><dd>{tags.join(', ')}</dd></div>
         {
@@ -45,9 +46,22 @@ const { title, summary, year, role, tags, color, link, placeholder } = project.d
     </header>
 
     <div class="container">
-      <div class="hero-art" transition:name={`work-art-${project.id}`} aria-hidden="true">
-        <span class="b1"></span><span class="b2"></span><span class="ring"></span>
-        <span class="caption mono">Cover image goes here</span>
+      <div class="hero-art" transition:name={`work-art-${project.id}`}>
+        <span class="b1" aria-hidden="true"></span><span class="b2" aria-hidden="true"></span><span
+          class="ring"
+          aria-hidden="true"></span>
+        {
+          stats.length > 0 && (
+            <dl class="stats">
+              {stats.map((s) => (
+                <div>
+                  <dt>{s.label}</dt>
+                  <dd>{s.value}</dd>
+                </div>
+              ))}
+            </dl>
+          )
+        }
       </div>
     </div>
 
@@ -126,8 +140,8 @@ const { title, summary, year, role, tags, color, link, placeholder } = project.d
   .b2 {
     width: 18%;
     aspect-ratio: 1;
-    left: 12%;
-    bottom: 14%;
+    left: 8%;
+    top: 12%;
     border-radius: 50%;
     background: #141414;
     animation: float 7s ease-in-out infinite reverse;
@@ -141,11 +155,41 @@ const { title, summary, year, role, tags, color, link, placeholder } = project.d
     border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%;
     animation: morph 10s ease-in-out infinite;
   }
-  .caption {
-    left: 1.4rem;
-    bottom: 1.2rem;
+  .stats {
+    position: absolute;
+    left: clamp(1rem, 3vw, 2.5rem);
+    right: clamp(1rem, 3vw, 2.5rem);
+    bottom: clamp(1rem, 3vw, 2.5rem);
+    display: flex;
+    flex-wrap: wrap;
+    gap: clamp(1rem, 3vw, 3rem);
+    margin: 0;
     color: #141414;
-    opacity: 0.6;
+  }
+  .stats div {
+    display: flex;
+    flex-direction: column-reverse;
+  }
+  .stats dd {
+    margin: 0;
+    font-size: clamp(2.2rem, 1rem + 4.5vw, 5.5rem);
+    font-weight: 800;
+    letter-spacing: -0.05em;
+    line-height: 0.95;
+  }
+  .stats dt {
+    max-width: 16ch;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    opacity: 0.75;
+  }
+  @media (max-width: 640px) {
+    .hero-art {
+      aspect-ratio: auto;
+      min-height: 22rem;
+    }
   }
   @keyframes float {
     50% {

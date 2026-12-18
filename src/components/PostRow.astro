@@ -9,20 +9,36 @@ interface Props {
   index?: number;
 }
 const { post, index = 0 } = Astro.props;
-const { title, description, pubDate, stage, tags, placeholder } = post.data;
+const { title, description, pubDate, stage, tags, placeholder, external, source } = post.data;
 const s = STAGES[stage];
+const href = external ?? `/blog/${post.id}/`;
 ---
 
-<a href={`/blog/${post.id}/`} class="row" style={`--i:${index}`} data-reveal data-cursor="Read">
+<a
+  href={href}
+  class="row"
+  style={`--i:${index}`}
+  data-reveal
+  data-cursor={external ? 'Open' : 'Read'}
+  {...external ? { target: '_blank', rel: 'noopener' } : {}}
+>
   <span class="date mono">{formatDate(pubDate, 'short')}</span>
   <span class="main">
     <span class="title" transition:name={`post-title-${post.id}`}>{title}</span>
     <span class="desc">{description}</span>
   </span>
   <span class="side">
-    <span class="pill stage" title={s.hint}><span aria-hidden="true">{s.icon}</span> {s.label}</span>
+    {
+      external ? (
+        <span class="pill ext">On {source ?? 'the web'} ↗</span>
+      ) : (
+        <span class="pill stage" title={s.hint}>
+          <span aria-hidden="true">{s.icon}</span> {s.label}
+        </span>
+      )
+    }
     {tags[0] && <span class="pill">#{tags[0]}</span>}
-    <span class="mono read">{readingTime(post.body ?? '')}</span>
+    {!external && <span class="mono read">{readingTime(post.body ?? '')}</span>}
     {placeholder && <Placeholder tag />}
   </span>
   <span class="arrow" aria-hidden="true">↗</span>
@@ -91,6 +107,11 @@ const s = STAGES[stage];
     align-items: center;
     gap: 0.4rem;
     max-width: 22rem;
+  }
+  .ext {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
   }
   .arrow {
     font-size: 1.6rem;

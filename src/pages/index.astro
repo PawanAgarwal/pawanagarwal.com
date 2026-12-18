@@ -18,7 +18,7 @@ const posts = (await getPosts()).slice(0, 4);
   <section class="hero">
     <DotField />
     <div class="container hero-inner">
-      <p class="eyebrow intro" data-reveal>Personal site · Est. 2026</p>
+      <p class="eyebrow intro" data-reveal>VP of AI at HackerOne · Bellevue, WA</p>
       <div class="name-row">
         <HeroName lines={['Pawan', 'Agarwal']} />
         <div class="badge-wrap" data-reveal style="--i:4">
@@ -27,8 +27,8 @@ const posts = (await getPosts()).slice(0, 4);
       </div>
       <div class="hero-foot">
         <p class="tagline" data-reveal style="--i:6">
-          <Placeholder>I build products and write about the craft</Placeholder>
-          <em class="serif"> (and the detours along the way).</em>
+          I build AI agents and the platforms under them{' '}
+          <em class="serif">(and write about what it takes to ship them).</em>
         </p>
         <div class="hero-cta" data-reveal style="--i:8">
           <a href="/work/" class="btn" data-magnetic>See the work <span aria-hidden="true">↘</span></a>
@@ -42,7 +42,28 @@ const posts = (await getPosts()).slice(0, 4);
     </div>
   </section>
 
-  <Marquee items={['Building', 'Writing', 'Shipping', 'Tinkering', 'Learning in public']} tone="accent" />
+  <Marquee items={['Agentic AI', 'Security agents', 'ML platforms', 'Search at scale', 'Building teams']} tone="accent" />
+
+  <!-- NUMBERS -->
+  <section class="container numbers" aria-label="Career in numbers">
+    {
+      [
+        { n: 25, suffix: '', label: 'years shipping software', note: 'since 2001' },
+        { n: 40, suffix: '+', label: 'engineers in the teams I lead', note: 'across several orgs' },
+        { n: 100, suffix: 'k', label: 'requests per second', note: 'Salesforce AI inference' },
+        { n: 200, suffix: 'k', label: 'enterprise tenants on one search stack', note: 'Salesforce Search' },
+      ].map((s, i) => (
+        <div class="num" data-reveal style={`--i:${i}`}>
+          <span class="big-n" data-count={s.n}>
+            {s.n}
+            {s.suffix}
+          </span>
+          <span class="n-label">{s.label}</span>
+          <span class="n-note serif">{s.note}</span>
+        </div>
+      ))
+    }
+  </section>
 
   <!-- WORK -->
   <section id="work" class="container block">
@@ -66,20 +87,20 @@ const posts = (await getPosts()).slice(0, 4);
       <div class="now-left">
         <p class="eyebrow">Now</p>
         <h2>What I’m up to <em class="serif">these days</em></h2>
-        <p class="mono updated">Updated Dec 2026</p>
+        <p class="mono updated">Updated December 2026</p>
       </div>
       <ul class="now-list">
         <li data-reveal style="--i:1">
           <span class="k mono">Building</span>
-          <span><Placeholder>The thing you’re working on right now, in one line.</Placeholder></span>
+          <span>Security AI agents at HackerOne that find and verify real vulnerabilities.</span>
         </li>
         <li data-reveal style="--i:2">
-          <span class="k mono">Reading</span>
-          <span><Placeholder>A book or paper that’s on your desk.</Placeholder></span>
+          <span class="k mono">Writing</span>
+          <span>This site: notes on taking agents from demo to production.</span>
         </li>
         <li data-reveal style="--i:3">
-          <span class="k mono">Learning</span>
-          <span><Placeholder>A skill or topic you’re digging into.</Placeholder></span>
+          <span class="k mono">Reading</span>
+          <span><Placeholder>A book or paper that’s on your desk.</Placeholder></span>
         </li>
         <li data-reveal style="--i:4">
           <span class="k mono">Open to</span>
@@ -109,6 +130,37 @@ const posts = (await getPosts()).slice(0, 4);
     </div>
   </section>
 </Base>
+
+<script>
+  // Count the big numbers up from zero when they scroll into view.
+  function initCounters() {
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const els = document.querySelectorAll<HTMLElement>('[data-count]');
+    if (calm || !els.length) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          io.unobserve(e.target);
+          const el = e.target as HTMLElement;
+          const target = Number(el.dataset.count);
+          const suffix = el.textContent!.trim().replace(/^[0-9]+/, '');
+          const start = performance.now();
+          const step = (now: number) => {
+            const t = Math.min(1, (now - start) / 1400);
+            const eased = 1 - Math.pow(1 - t, 4);
+            el.textContent = `${Math.round(target * eased)}${suffix}`;
+            if (t < 1) requestAnimationFrame(step);
+          };
+          requestAnimationFrame(step);
+        }
+      },
+      { threshold: 0.6 },
+    );
+    els.forEach((el) => io.observe(el));
+  }
+  document.addEventListener('astro:page-load', initCounters);
+</script>
 
 <style>
   .hero {
@@ -221,6 +273,40 @@ const posts = (await getPosts()).slice(0, 4);
     grid-column: 1 / -1;
   }
 
+  .numbers {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin-top: clamp(4rem, 9vw, 7rem);
+  }
+  .num {
+    display: grid;
+    align-content: start;
+    gap: 0.3rem;
+    padding: 1.6rem 1.2rem 1.8rem;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+  .num + .num {
+    border-left: 1px solid var(--line);
+  }
+  .big-n {
+    font-size: clamp(3rem, 1.6rem + 4.5vw, 6.5rem);
+    font-weight: 800;
+    line-height: 0.9;
+    letter-spacing: -0.05em;
+    font-variant-numeric: tabular-nums;
+  }
+  .num:nth-child(odd) .big-n {
+    color: var(--accent);
+  }
+  .n-label {
+    font-weight: 600;
+    line-height: 1.2;
+  }
+  .n-note {
+    color: var(--muted);
+    font-size: 1.05rem;
+  }
   .now-card {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
@@ -286,6 +372,15 @@ const posts = (await getPosts()).slice(0, 4);
     }
     .now-card {
       grid-template-columns: 1fr;
+    }
+    .numbers {
+      grid-template-columns: 1fr 1fr;
+    }
+    .num:nth-child(3) {
+      border-left: 0;
+    }
+    .num:nth-child(n + 3) {
+      border-top: 0;
     }
     .scroll-hint {
       display: none;

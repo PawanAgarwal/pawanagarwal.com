@@ -3,19 +3,17 @@
 export const SITE = {
   name: 'Pawan Agarwal',
   url: 'https://www.pawanagarwal.com',
-  // PLACEHOLDER: one-line description used for search engines and link previews.
   description:
-    'Pawan Agarwal builds things and writes about them. Work, notes and experiments.',
-  // PLACEHOLDER: where you are and your time zone, shown with a live clock in the footer.
-  city: 'Your City',
+    'Pawan Agarwal builds AI agents and the platforms under them. VP of AI at HackerOne, previously Salesforce Agentforce and Microsoft Azure.',
+  // Shown with a live clock in the footer.
+  city: 'Bellevue, WA',
   timeZone: 'America/Los_Angeles',
 };
 
-// PLACEHOLDER: swap in your real profiles. Leave a link out by deleting its line.
+// Add or remove profiles here; the footer and About page pick them up.
 export const SOCIALS = [
+  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/pawanagarwal2' },
   { label: 'GitHub', href: 'https://github.com/PawanAgarwal' },
-  { label: 'LinkedIn', href: 'https://www.linkedin.com/' },
-  { label: 'X / Twitter', href: 'https://x.com/' },
 ];
 
 export const NAV = [

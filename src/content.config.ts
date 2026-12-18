@@ -15,6 +15,9 @@ const blog = defineCollection({
     draft: z.boolean().default(false),
     // Marks sample content that should be replaced before launch.
     placeholder: z.boolean().default(false),
+    // Posts published elsewhere: the list links out instead of to a page here.
+    external: z.url().optional(),
+    source: z.string().optional(),
   }),
 });
 
@@ -25,6 +28,9 @@ const work = defineCollection({
     summary: z.string(),
     year: z.string(),
     role: z.string(),
+    company: z.string(),
+    // Big headline numbers shown on the case study.
+    stats: z.array(z.object({ value: z.string(), label: z.string() })).default([]),
     tags: z.array(z.string()).default([]),
     // Card colour on the Work grid.
     color: z.string().default('#FF5B23'),

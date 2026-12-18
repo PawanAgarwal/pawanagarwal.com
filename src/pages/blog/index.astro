@@ -25,6 +25,13 @@ const tags = [...new Set(posts.flatMap((p) => p.data.tags))].sort();
           </button>
         ))
       }
+      {
+        posts.some((p) => p.data.external) && (
+          <button type="button" class="chip" data-filter="stage:elsewhere">
+            ↗ Published elsewhere
+          </button>
+        )
+      }
       <span class="sep" aria-hidden="true"></span>
       {
         tags.map((t) => (
@@ -38,7 +45,11 @@ const tags = [...new Set(posts.flatMap((p) => p.data.tags))].sort();
     <div class="posts">
       {
         posts.map((post, i) => (
-          <div class="item" data-stage={post.data.stage} data-tags={post.data.tags.join(' ')}>
+          <div
+            class="item"
+            data-stage={post.data.external ? 'elsewhere' : post.data.stage}
+            data-tags={post.data.tags.join(' ')}
+          >
             <PostRow post={post} index={i} />
           </div>
         ))
