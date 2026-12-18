@@ -8,12 +8,12 @@ tags: [Agentic AI, LLMs, ML platform]
 color: '#8FB8FF'
 order: 2
 stats:
-  - value: '100k'
-    label: requests per second served
-  - value: '<15 ms'
-    label: latency overhead
-  - value: '5 yrs'
-    label: building the platform
+  - value: '100B+'
+    label: predictions and generations a day
+  - value: '60+'
+    label: engineers across 4 sites
+  - value: '$100M'
+    label: in ACV influenced by the platforms
 ---
 
 ## The problem
@@ -22,7 +22,7 @@ Salesforce wanted AI in every product it sells (Sales, Service, Marketing, MuleS
 
 ## What we built
 
-I led engineering for the Salesforce AI Platform, which powers Agentforce, Salesforce AI Research, the Customer Service and Sales agents, Employee Agents, and earlier features such as chatbots, language and vision models, and generative reply recommendations.
+I led 60+ engineers across Seattle, San Francisco, Tel Aviv and India on the Salesforce AI Platform. I owned all four platforms (training, inference, reasoning engine and AI gateway), which together directly influenced $100M in Salesforce ACV. The platform powers Agentforce, Salesforce AI Research, the Customer Service and Sales agents, Employee Agents, and earlier features such as chatbots, language and vision models, and generative reply recommendations.
 
 - **Reasoning engines and planners** for agents, including the Atlas reasoning engine, with heavy prompt engineering and optimisation.
 - **RAG pipelines** that chunk, embed and prepare customer data for retrieval.
@@ -31,6 +31,8 @@ I led engineering for the Salesforce AI Platform, which powers Agentforce, Sales
 - **A real-time, in-memory serving layer** for complex ML graphs.
 - **Online and offline inference** at B2C scale: 100,000 requests per second with under 15 ms of added latency.
 - **One platform instead of five.** We migrated five legacy AI stacks onto the unified platform, serving 20,000 customers.
+- **Scale**: 100k training and data-processing jobs a day; 100B+ predictions and generations a day across 5,000 models and 50+ foundation models.
+- **Forward-deployed engineering** after the Agentforce launch, taking enterprise customers including ADP, Saks Fifth Avenue, 1-800Accountant and Vivint from prototype to production.
 
 ## What I took away
 

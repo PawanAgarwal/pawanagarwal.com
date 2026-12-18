@@ -1,7 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
 import WorkCard from '../../components/WorkCard.astro';
-import Marquee from '../../components/Marquee.astro';
 import { getWork } from '../../utils';
 
 const all = await getWork();
@@ -20,13 +19,11 @@ const lab = all.filter((p) => p.data.kind === 'lab');
     </p>
   </section>
 
-  <Marquee items={['Performance', 'Quant research', 'AI agents', 'Open source', 'Experiments']} tone="accent" />
 
   <section class="container grid-wrap">
     <div class="grid lab">
       {lab.map((p, i) => <WorkCard project={p} index={i} size="small" />)}
     </div>
-    <a href="/blog/" class="link-arrow more" data-reveal>The notes behind them are in Writing <span aria-hidden="true">→</span></a>
   </section>
 </Base>
 
@@ -47,8 +44,8 @@ const lab = all.filter((p) => p.data.kind === 'lab');
   }
   .title {
     margin-top: 1.2rem;
-    font-size: clamp(3.4rem, 1rem + 11vw, 11rem);
-    line-height: 0.85;
+    font-size: clamp(2.8rem, 1rem + 6vw, 6.5rem);
+    line-height: 0.95;
     letter-spacing: -0.05em;
   }
   .amp {

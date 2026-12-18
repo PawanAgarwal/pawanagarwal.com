@@ -7,9 +7,8 @@ const year = new Date().getFullYear();
   <div class="container">
     <div class="cta" data-reveal>
       <p class="eyebrow">Say hello</p>
-      <a class="big" href={SOCIALS[0]?.href ?? '/about/'} data-magnetic>
-        <span class="line">Let’s make</span>
-        <span class="line"><em class="serif">something</em> good<span class="dot">.</span></span>
+      <a class="big" href={SOCIALS[0]?.href ?? '/about/'} target="_blank" rel="noopener">
+        <span class="line">Let’s talk<span class="dot">.</span></span>
       </a>
     </div>
 
@@ -99,9 +98,9 @@ const year = new Date().getFullYear();
   .big {
     display: inline-block;
     margin-top: 1.2rem;
-    font-size: clamp(3rem, 1rem + 10vw, 10rem);
-    font-weight: 780;
-    line-height: 0.88;
+    font-size: clamp(2.4rem, 1rem + 4.5vw, 5rem);
+    font-weight: 750;
+    line-height: 1;
     letter-spacing: -0.05em;
     font-variation-settings: 'opsz' 96;
     transition: color 0.4s;

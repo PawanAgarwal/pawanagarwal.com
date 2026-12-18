@@ -7,6 +7,8 @@ stage: budding
 originally: LinkedIn
 featured: 4
 pull: Raw models = talent. Orchestration + specialization = reliability and moats.
+cover: saas
+related: salesforce-agentforce-platform
 ---
 
 AI is not killing SaaS; rather, it is transforming the landscape of digital labor. The notion that AI will replace SaaS overlooks the evolution of economies of scale and the shift towards becoming digital labor providers.

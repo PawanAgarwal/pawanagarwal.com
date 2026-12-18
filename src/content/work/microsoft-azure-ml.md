@@ -18,8 +18,8 @@ stats:
 
 As a Principal Lead Software Development Engineer on Microsoft Azure, I helped build two services from nothing.
 
-- **Azure Data Factory**: Azure’s service for moving and transforming data at scale.
-- **Azure Machine Learning**: the service for building, training and deploying ML models in the cloud.
+- **Azure Data Factory** (2014–2016, Principal Tech Lead): led a six-engineer team through the service’s public preview and general availability.
+- **Azure Machine Learning** (2010–2014, Senior Software Development Manager): helped take the service from incubation to public preview, and owned the architecture for telemetry, high availability and fault tolerance.
 
 ## Why it mattered
 

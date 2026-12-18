@@ -16,7 +16,8 @@ const isActive = (href: string) => path === href || path.startsWith(href);
     </a>
 
     <nav aria-label="Main">
-      <ul>
+      <button type="button" class="menu-btn" aria-expanded="false" aria-controls="nav-list">Menu</button>
+      <ul id="nav-list">
         {
           NAV.map((item) => (
             <li>
@@ -46,9 +47,22 @@ const isActive = (href: string) => path === href || path.startsWith(href);
   function onScroll() {
     document.querySelector('.header')?.classList.toggle('scrolled', scrollY > 24);
   }
+  // Small screens: the links fold into a Menu button.
+  document.addEventListener('click', (e) => {
+    const header = document.querySelector('.header');
+    const btn = (e.target as Element).closest('.menu-btn');
+    if (btn) {
+      const open = header?.classList.toggle('open') ?? false;
+      btn.setAttribute('aria-expanded', String(open));
+    } else if ((e.target as Element).closest('.nav-link') || !(e.target as Element).closest('.header')) {
+      header?.classList.remove('open');
+      document.querySelector('.menu-btn')?.setAttribute('aria-expanded', 'false');
+    }
+  });
   document.addEventListener('astro:page-load', () => {
     syncHeader();
     onScroll();
+    document.querySelector('.header')?.classList.remove('open');
   });
   addEventListener('scroll', onScroll, { passive: true });
 </script>
@@ -157,45 +171,55 @@ const isActive = (href: string) => path === href || path.startsWith(href);
     font-weight: 400;
     font-size: 1.12em;
   }
-  .nav-link:hover .nav-text {
-    transform: translateY(calc(-100% - 0.55rem));
+  .nav-link:hover {
+    background: var(--bg-2);
+  }
+  .nav-text::after {
+    display: none;
   }
   .nav-link.active {
     background: var(--ink);
     color: var(--bg);
   }
 
-  @media (max-width: 640px) {
-    .logo-text {
-      display: none;
-    }
-    .nav-link {
-      padding: 0.5rem 0.7rem;
-      font-size: 0.95rem;
-    }
+  .menu-btn {
+    display: none;
   }
-  @media (max-width: 460px) {
-    .header {
-      padding-inline: 0.6rem;
-    }
-    .bar {
-      gap: 0.3rem;
-      padding-left: 0.3rem;
-    }
-    .mark {
-      width: 2rem;
-      height: 2rem;
-      font-size: 0.75rem;
+  @media (max-width: 820px) {
+    .menu-btn {
+      display: inline-block;
+      padding: 0.5rem 0.95rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--card);
+      color: var(--ink);
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
     }
     nav {
-      gap: 0.2rem;
+      position: relative;
     }
     ul {
-      gap: 0;
+      position: absolute;
+      top: calc(100% + 0.6rem);
+      right: 0;
+      min-width: 12rem;
+      flex-direction: column;
+      gap: 0.1rem;
+      padding: 0.5rem;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--card);
+      box-shadow: 0 18px 40px -20px rgb(0 0 0 / 0.35);
+      display: none;
+    }
+    :global(.header.open) ul {
+      display: flex;
     }
     .nav-link {
-      padding: 0.45rem 0.5rem;
-      font-size: 0.86rem;
+      display: block;
+      padding: 0.65rem 0.9rem;
     }
   }
 </style>

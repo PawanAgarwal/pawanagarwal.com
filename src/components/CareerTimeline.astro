@@ -1,0 +1,108 @@
+---
+// Career timeline: one bar per role, placed by start and end date, newest first.
+// Shade gets stronger the more recent the company.
+const rows = [
+  { name: 'HackerOne', role: 'Vice President of AI', co: 'hackerone', start: 2025.42, end: 2026.97, now: true },
+  { name: 'Salesforce AI Platform', role: 'Senior Director of Engineering', co: 'salesforce', start: 2020.42, end: 2025.42 },
+  { name: 'Salesforce Search', role: 'Director of Engineering', co: 'salesforce', start: 2016.0, end: 2020.42 },
+  { name: 'Azure Data Factory', role: 'Principal Tech Lead', co: 'microsoft', start: 2014.58, end: 2016.0 },
+  { name: 'Azure Machine Learning', role: 'Senior Software Development Manager', co: 'microsoft', start: 2010.83, end: 2014.58 },
+  { name: 'Windows Phone', role: 'Software Development Manager', co: 'microsoft', start: 2008.17, end: 2010.83 },
+  { name: 'Windows Networking', role: 'Software Development Manager', co: 'microsoft', start: 2005.67, end: 2008.17 },
+  { name: 'Windows Networking', role: 'Software Development Engineer', co: 'microsoft', start: 2002.75, end: 2005.67 },
+  { name: 'Cisco Systems', role: 'Software Development Engineer', co: 'cisco', start: 2001.5, end: 2002.75 },
+];
+const shade: Record<string, number> = { hackerone: 1, salesforce: 0.66, microsoft: 0.4, cisco: 0.22 };
+const lo = 2001;
+const hi = 2027;
+const x0 = 300;
+const x1 = 900;
+const y0 = 90;
+const step = 40;
+const X = (v: number) => x0 + ((v - lo) / (hi - lo)) * (x1 - x0);
+const ticks = [2005, 2010, 2015, 2020, 2025];
+const yEdu = y0 + step * rows.length + 24;
+const span = (r: (typeof rows)[number]) => `${Math.floor(r.start)}–${r.now ? 'now' : Math.floor(r.end)}`;
+---
+
+<figure class="tl">
+  <svg viewBox={`0 0 940 ${yEdu + 40}`} role="img" aria-label="25 years: network protocols, cloud ML, AI platforms, autonomous agents">
+    <text class="t" x="0" y="26">25 years: network protocols, cloud ML, AI platforms, autonomous agents</text>
+    <g class="legend">
+      {['cisco', 'microsoft', 'salesforce', 'hackerone'].map((c, i) => (
+        <g>
+          <rect x={x0 + i * 120} y="44" width="12" height="12" rx="3" style={`opacity:${shade[c]}`} />
+          <text class="s" x={x0 + 18 + i * 120} y="54">{c === 'hackerone' ? 'HackerOne' : c[0].toUpperCase() + c.slice(1)}</text>
+        </g>
+      ))}
+    </g>
+    {ticks.map((v) => (
+      <g>
+        <line class="grid" x1={X(v)} x2={X(v)} y1={y0} y2={y0 + step * rows.length} />
+        <text class="s" x={X(v)} y={y0 - 8} text-anchor="middle">{v}</text>
+      </g>
+    ))}
+    {rows.map((r, i) => {
+      const y = y0 + step * i + 20;
+      const a = X(r.start);
+      const b = X(r.end);
+      const lead = a - x0 > 80;
+      return (
+        <g>
+          <line class="grid" x1="0" x2={x1} y1={y + 20} y2={y + 20} />
+          <text class="n" x="0" y={y - 2}>{r.name}</text>
+          <text class="s" x="0" y={y + 14}>{r.role}</text>
+          <rect class="bar" x={a} y={y - 8} width={Math.max(4, b - a)} height="16" rx="4" style={`opacity:${shade[r.co]}`} />
+          <text class="s" x={lead ? a - 8 : b + 8} y={y + 4} text-anchor={lead ? 'end' : 'start'}>{span(r)}</text>
+        </g>
+      );
+    })}
+    <text class="n" x="0" y={yEdu + 4}>Education</text>
+    <rect class="edu" x={X(2001)} y={yEdu - 6} width={X(2002) - X(2001)} height="12" rx="6" />
+    <text class="s" x={X(2002) + 8} y={yEdu + 4}>B.E., IIT Roorkee (2001)</text>
+    <rect class="edu" x={X(2016)} y={yEdu - 6} width={X(2017) - X(2016)} height="12" rx="6" />
+    <text class="s" x={X(2017) + 8} y={yEdu + 4}>MBA, Berkeley Haas (2016)</text>
+  </svg>
+</figure>
+
+<style>
+  .tl {
+    margin: 0;
+    padding: clamp(1rem, 3vw, 2rem);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--card);
+    overflow-x: auto;
+  }
+  svg {
+    display: block;
+    width: 100%;
+    min-width: 640px;
+    height: auto;
+    font-family: var(--font-display);
+  }
+  .t {
+    font-size: 17px;
+    font-weight: 650;
+    fill: var(--ink);
+  }
+  .n {
+    font-size: 14px;
+    font-weight: 600;
+    fill: var(--ink);
+  }
+  .s {
+    font-size: 12px;
+    fill: var(--muted);
+  }
+  .grid {
+    stroke: var(--line);
+  }
+  .bar,
+  .legend rect {
+    fill: var(--accent);
+  }
+  .edu {
+    fill: color-mix(in srgb, var(--ink) 30%, transparent);
+  }
+</style>
