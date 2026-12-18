@@ -14,7 +14,7 @@ interface Props {
   next?: CollectionEntry<'blog'>;
 }
 const { post, headings, prev, next } = Astro.props;
-const { title, description, pubDate, updatedDate, tags, stage, placeholder } = post.data;
+const { title, description, pubDate, updatedDate, tags, stage, placeholder, originally } = post.data;
 const s = STAGES[stage];
 const toc = headings.filter((h) => h.depth === 2);
 ---
@@ -29,6 +29,7 @@ const toc = headings.filter((h) => h.depth === 2);
         <span class="mono">Planted {formatDate(pubDate)}</span>
         {updatedDate && <span class="mono">· Tended {formatDate(updatedDate)}</span>}
         <span class="mono">· {readingTime(post.body ?? '')}</span>
+        {originally && <span class="mono">· First posted on {originally}</span>}
         {placeholder && <Placeholder tag />}
       </div>
       <h1 transition:name={`post-title-${post.id}`}>{title}</h1>

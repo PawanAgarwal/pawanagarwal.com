@@ -18,6 +18,8 @@ const blog = defineCollection({
     // Posts published elsewhere: the list links out instead of to a page here.
     external: z.url().optional(),
     source: z.string().optional(),
+    // Republished here from somewhere else (e.g. LinkedIn): shown as a note on the post.
+    originally: z.string().optional(),
   }),
 });
 

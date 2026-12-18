@@ -30,7 +30,14 @@ I led engineering for the Salesforce AI Platform, which powers Agentforce, Sales
 - **Multi-tenant ML**: model training, evaluation, benchmarking and publishing, plus a model repository.
 - **A real-time, in-memory serving layer** for complex ML graphs.
 - **Online and offline inference** at B2C scale: 100,000 requests per second with under 15 ms of added latency.
+- **One platform instead of five.** We migrated five legacy AI stacks onto the unified platform, serving 20,000 customers.
 
 ## What I took away
 
 The hardest problems in enterprise AI aren't the models. They're tenancy, trust and latency. Get those right and teams can swap in better models every few months without rebuilding everything.
+
+## Written and talked about
+
+- [Boosting Einstein's code-generating model performance with Amazon SageMaker](https://aws.amazon.com/blogs/machine-learning/boosting-salesforce-einsteins-code-generating-model-performance-with-amazon-sagemaker), which I co-wrote with AWS: throughput for the CodeGen model went from about 6 to about 400 requests a minute.
+- [How SageMaker enhances Einstein's LLM latency and throughput](https://engineering.salesforce.com/revolutionizing-ai-how-sagemaker-enhances-salesforce-einsteins-large-language-model-latency-and-throughput/), an interview on the Salesforce Engineering blog.
+- Talks with AWS at re:Invent 2024 (Custom Model Import on Bedrock) and NVIDIA GTC 2024 (scaling to hundreds of foundation models on SageMaker).
