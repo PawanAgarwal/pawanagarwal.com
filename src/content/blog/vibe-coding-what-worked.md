@@ -1,10 +1,16 @@
 ---
-title: 'Vibe coding: what worked and what didn''t'
-description: 'Hands-on notes from Windsurf and Cursor: the productivity is real, and so are the duplication, memory gaps and repeat mistakes.'
+title: 'Vibe coding is real, and so are its flaws'
+description: 'Hands-on with Windsurf and Cursor: real productivity gains, plus runaway quota use, duplicated code, short memory and repeated mistakes.'
 pubDate: 2025-03-15
 tags: [coding-agents]
 stage: budding
 originally: LinkedIn
+theme: 'building'
+cover: 'vibecoding'
+points:
+  - 'Hand the plumbing (setup, auth, API calls) to the AI and spend the time on customers and design.'
+  - 'Windsurf fixed issues more on its own; Cursor needed more guidance.'
+  - 'Watch for runaway quota use, duplicated code, forgotten instructions and repeated mistakes.'
 ---
 
 If you're still coding the traditional way and spending hours in coding trenches, you're likely missing out on many remarkable efficiencies of AI-powered tools. To stay objective and not be influenced by hype, I played with the tools myself and witnessed "vibe coding" becoming a game-changer already.

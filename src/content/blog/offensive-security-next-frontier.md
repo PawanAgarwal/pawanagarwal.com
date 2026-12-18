@@ -1,10 +1,16 @@
 ---
-title: 'Offensive security is the next frontier for agentic AI'
-description: 'Within 30 days every major AI lab shipped a bug-hunting agent. The hacking arms race just went autonomous.'
+title: 'The hacking arms race just went autonomous'
+description: 'In 30 days OpenAI, Google DeepMind and Anthropic all shipped bug-hunting agents, while funding and acquisitions poured into AI offensive security.'
 pubDate: 2025-11-10
 tags: [security, agents]
 stage: seedling
 originally: LinkedIn
+theme: 'security'
+cover: 'offsec'
+points:
+  - 'OpenAI''s Aardvark, DeepMind''s CodeMender and Claude Sonnet 4.5 all target vulnerability discovery.'
+  - 'Money followed: XBow raised $117M and Tenzai $75M, and four security firms bought AI red-teaming startups.'
+  - 'AI is moving from tool to autonomous security researcher that can find novel zero-days.'
 ---
 
 The last 30 days have made it clear: Cybersecurity, esp. offensive cybersecurity where agents find new and novel exploits, is the next frontier for Agentic AI. Every major AI player has fired its opening salvo:

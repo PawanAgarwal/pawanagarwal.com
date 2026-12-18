@@ -1,14 +1,19 @@
 ---
-title: 'What actually makes Claude Mythos powerful'
-description: 'It is not raw intelligence. It is chaining 30 steps without losing the thread, and it still lands only 3 times in 10.'
+title: 'Long tasks, not raw intelligence: what Mythos really changed'
+description: 'Mythos finished a 32-step attack chain 3 times in 10. Automate atomic work, pilot mid-horizon tasks, and keep staffing long-horizon craft.'
 pubDate: 2026-04-20
 tags: [agents, security]
 stage: budding
 originally: LinkedIn
 featured: 3
 pull: Automate the first. Pilot the second. Staff the third.
-cover: mythos
+cover: 'mythos'
 related: hackerone-agentic-pentest
+theme: 'agents'
+points:
+  - 'On benchmarks Mythos beats Opus by single digits; the real leap is chaining 30+ steps.'
+  - 'It completed a 32-step, 20-hour expert attack 3 times in 10, where Opus stalled.'
+  - 'Error accumulation, not intelligence, is the limit. Automate atomic work, pilot mid-horizon, staff long-horizon.'
 ---
 
 We finally have our first real independent signal on Mythos's capabilities, from a UK Government cybersecurity study.

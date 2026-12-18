@@ -8,4 +8,5 @@ source: AWS
 featured: 5
 cover: codegen
 related: salesforce-agentforce-platform
+theme: 'building'
 ---

@@ -1,11 +1,21 @@
 ---
 import Base from '../../layouts/Base.astro';
 import PostRow from '../../components/PostRow.astro';
-import { getPosts } from '../../utils';
-import FeaturedWriting from '../../components/FeaturedWriting.astro';
+import WritingCard from '../../components/WritingCard.astro';
+import { getFeatured, getPosts } from '../../utils';
+import { THEMES } from '../../consts';
 
+// Writing: the lead piece, then everything grouped under a few bigger themes,
+// each piece shown with a diagram of its idea.
 const posts = await getPosts();
-const elsewhere = posts.filter((p) => p.data.external).length;
+const [lead] = await getFeatured();
+const groups = THEMES.map((t) => ({
+  ...t,
+  items: posts
+    .filter((p) => p.data.theme === t.id && p.id !== lead?.id)
+    .sort((a, b) => (a.data.featured ?? 99) - (b.data.featured ?? 99) || b.data.pubDate.valueOf() - a.data.pubDate.valueOf()),
+})).filter((g) => g.items.length > 0);
+const other = posts.filter((p) => !p.data.theme);
 ---
 
 <Base title="Writing" description="Articles and short essays by Pawan Agarwal on AI agents, AI platforms and security.">
@@ -13,138 +23,141 @@ const elsewhere = posts.filter((p) => p.data.external).length;
     <p class="eyebrow" data-reveal>Writing · {posts.length} pieces</p>
     <h1 class="title" data-reveal style="--i:1">Writing</h1>
     <p class="intro" data-reveal style="--i:2">
-      Articles published in Forbes and on company blogs, and short essays on AI agents and security, most of them first
-      posted on LinkedIn. Talks and interviews are in <a href="/talks/">Speaking</a>.
+      Articles in Forbes and on company blogs, and short essays, most first posted on LinkedIn. Grouped by theme, each with
+      a picture of its main idea. Talks and interviews are in <a href="/talks/">Speaking</a>.
     </p>
 
-    <div class="feat">
-      <p class="eyebrow" data-reveal>Featured</p>
-      <FeaturedWriting />
-    </div>
+    <nav class="jump" aria-label="Themes" data-reveal style="--i:3">
+      {groups.map((g) => <a href={`#${g.id}`} class="chip">{g.name} <span class="ct">{g.items.length}</span></a>)}
+    </nav>
 
-    <h2 class="all-h" data-reveal>All writing</h2>
+    {
+      lead && (
+        <div class="feat">
+          <p class="eyebrow" data-reveal>Featured</p>
+          <WritingCard post={lead} wide />
+        </div>
+      )
+    }
 
-    <div class="filters" data-reveal style="--i:3" role="group" aria-label="Filter posts">
-      <button type="button" class="chip active" data-filter="all">All</button>
-      <button type="button" class="chip" data-filter="stage:elsewhere">Published elsewhere ({elsewhere})</button>
-      <button type="button" class="chip" data-filter="stage:essay">Essays ({posts.length - elsewhere})</button>
-    </div>
-
-    <div class="posts">
-      {
-        posts.map((post, i) => (
-          <div
-            class="item"
-            data-stage={post.data.external ? 'elsewhere' : 'essay'}
-            data-tags={post.data.tags.join(' ')}
-          >
-            <PostRow post={post} index={i} />
+    {
+      groups.map((g) => (
+        <section class="theme" id={g.id}>
+          <div class="th">
+            <h2 data-reveal>{g.name}</h2>
+            <p data-reveal style="--i:1">{g.line}</p>
           </div>
-        ))
-      }
-    </div>
-    <p class="empty" hidden>Nothing here yet. Try another filter.</p>
+          <div class="grid">
+            {g.items.map((p, i) => (
+              <WritingCard post={p} index={i % 3} />
+            ))}
+          </div>
+        </section>
+      ))
+    }
+
+    {
+      other.length > 0 && (
+        <section class="theme">
+          <div class="th">
+            <h2 data-reveal>Notes</h2>
+          </div>
+          <div class="posts">
+            {other.map((p, i) => (
+              <PostRow post={p} index={i} />
+            ))}
+          </div>
+        </section>
+      )
+    }
   </section>
 </Base>
-
-<script>
-  function initFilters() {
-    const chips = [...document.querySelectorAll<HTMLButtonElement>('[data-filter]')];
-    const items = [...document.querySelectorAll<HTMLElement>('.posts .item')];
-    const empty = document.querySelector<HTMLElement>('.empty');
-    if (!chips.length) return;
-    chips.forEach((chip) =>
-      chip.addEventListener('click', () => {
-        chips.forEach((c) => c.classList.toggle('active', c === chip));
-        const [kind, value] = chip.dataset.filter!.split(':');
-        let shown = 0;
-        items.forEach((item) => {
-          const ok =
-            kind === 'all' ||
-            (kind === 'stage' && item.dataset.stage === value) ||
-            (kind === 'tag' && item.dataset.tags!.split(' ').includes(value));
-          item.hidden = !ok;
-          if (ok) shown++;
-        });
-        if (empty) empty.hidden = shown > 0;
-      }),
-    );
-  }
-  document.addEventListener('astro:page-load', initFilters);
-</script>
 
 <style>
   .intro a {
     color: var(--accent);
   }
-  .feat {
-    display: grid;
-    gap: 1.2rem;
-    margin: clamp(3rem, 6vw, 5rem) 0 clamp(4rem, 8vw, 6rem);
-  }
-  .all-h {
-    margin: 0 0 1.5rem;
-    font-size: clamp(2rem, 1.2rem + 3vw, 3.6rem);
-    letter-spacing: -0.04em;
-    line-height: 1;
-  }
-
   .page {
     padding-top: clamp(8rem, 16vw, 12rem);
   }
   .title {
     margin-top: 1.2rem;
-    font-size: clamp(2.8rem, 1rem + 6vw, 6.5rem);
+    font-size: clamp(2.8rem, 1rem + 5vw, 5.5rem);
     line-height: 0.95;
     letter-spacing: -0.05em;
   }
-  .title em {
-    font-weight: 400;
-    color: var(--accent);
-  }
   .intro {
-    max-width: 46ch;
-    margin: 2rem 0 3rem;
-    font-size: clamp(1.1rem, 1rem + 0.5vw, 1.4rem);
+    max-width: 52ch;
+    margin: 1.6rem 0 1.6rem;
+    font-size: clamp(1.05rem, 1rem + 0.4vw, 1.3rem);
+    line-height: 1.5;
     color: var(--ink-2);
   }
-  .filters {
+  .jump {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
     gap: 0.5rem;
-    margin-bottom: 2.5rem;
   }
   .chip {
-    font: inherit;
-    font-size: 0.92rem;
-    padding: 0.5rem 1rem;
-    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.45rem 0.95rem;
     border: 1px solid var(--line);
-    background: transparent;
+    border-radius: 999px;
+    font-size: 0.92rem;
     color: var(--ink);
-    cursor: pointer;
-    transition: background-color 0.25s, color 0.25s, border-color 0.25s;
+    transition: border-color 0.25s;
   }
   .chip:hover {
     border-color: color-mix(in srgb, var(--ink) 35%, transparent);
   }
-  .chip.active {
-    background: var(--bg-2);
-    color: var(--ink);
-    border-color: color-mix(in srgb, var(--ink) 45%, transparent);
+  .ct {
+    font-size: 0.78rem;
+    color: var(--muted);
   }
-  .sep {
-    width: 1px;
-    height: 1.5rem;
-    margin-inline: 0.4rem;
-    background: var(--line);
+  .feat {
+    display: grid;
+    gap: 1rem;
+    margin: clamp(2.5rem, 5vw, 4rem) 0 0;
+  }
+  .theme {
+    padding-top: clamp(3.5rem, 7vw, 5.5rem);
+    scroll-margin-top: 5rem;
+  }
+  .th {
+    display: grid;
+    gap: 0.5rem;
+    margin-bottom: 1.4rem;
+    padding-top: 1.2rem;
+    border-top: 1px solid var(--line);
+  }
+  .th h2 {
+    font-size: clamp(1.6rem, 1.1rem + 1.6vw, 2.4rem);
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+  }
+  .th p {
+    max-width: 60ch;
+    margin: 0;
+    color: var(--ink-2);
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(0.9rem, 1.6vw, 1.2rem);
   }
   .posts {
     border-bottom: 1px solid var(--line);
   }
-  .empty {
-    color: var(--muted);
-    padding: 2rem 0;
+  @media (max-width: 960px) {
+    .grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 600px) {
+    .grid {
+      grid-template-columns: 1fr;
+    }
   }
 </style>

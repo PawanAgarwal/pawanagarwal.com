@@ -1,10 +1,16 @@
 ---
-title: 'From vibe coding to vibe hacking: meet abliterated models'
-description: 'Open-weight models can have their refusals surgically removed. What that means for attackers and defenders.'
+title: 'Open-weight models and the rise of vibe hacking'
+description: 'Abliteration strips a model''s refusals for a few thousand dollars with little loss of capability, putting offensive cyber skills within reach of non-experts.'
 pubDate: 2026-11-15
 tags: [security, ai-safety]
 stage: budding
 originally: LinkedIn
+theme: 'security'
+cover: 'abliterate'
+points:
+  - 'Abliteration cut an open model''s refusals from over 90% to 2–12%, with capability barely changed.'
+  - 'It cost about $4,400 in compute, and modified builds were public within days.'
+  - 'Defenders gain powerful testing tools, but they need governance, provenance and explicit authorization.'
 ---
 
 An abliterated model is an AI model whose learned tendency to say "no" to harmful requests has been deliberately reduced or removed through a technique called abliteration—without substantially compromising its underlying capabilities.

@@ -134,3 +134,14 @@ const kind = external ? `Published in ${source}` : originally ? `Essay · first 
     }
   }
 </style>
+<style>
+  /* In grids, keep each card to a short summary: two lines of description. */
+  .wc:not(.wide) .desc {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font-size: 0.97rem;
+  }
+</style>

@@ -3,7 +3,7 @@ import type { CollectionEntry } from 'astro:content';
 import type { MarkdownHeading } from 'astro';
 import Base from './Base.astro';
 import Placeholder from '../components/Placeholder.astro';
-import { STAGES } from '../consts';
+import ArticleCover from '../components/ArticleCover.astro';
 import { formatDate, readingTime } from '../utils';
 import '../styles/prose.css';
 
@@ -14,8 +14,7 @@ interface Props {
   next?: CollectionEntry<'blog'>;
 }
 const { post, headings, prev, next } = Astro.props;
-const { title, description, pubDate, updatedDate, tags, stage, placeholder, originally } = post.data;
-const s = STAGES[stage];
+const { title, description, pubDate, updatedDate, placeholder, originally, cover, points } = post.data;
 const toc = headings.filter((h) => h.depth === 2);
 ---
 
@@ -24,20 +23,38 @@ const toc = headings.filter((h) => h.depth === 2);
   <article class="container post">
     <header class="head">
       <a href="/blog/" class="back link-arrow"><span aria-hidden="true">←</span> All writing</a>
-      <div class="meta" data-reveal>
-        <span class="pill stage" title={s.hint}><span aria-hidden="true">{s.icon}</span> {s.label}</span>
-        <span class="mono">Planted {formatDate(pubDate)}</span>
-        {updatedDate && <span class="mono">· Tended {formatDate(updatedDate)}</span>}
-        <span class="mono">· {readingTime(post.body ?? '')}</span>
-        {originally && <span class="mono">· First posted on {originally}</span>}
+      <div class="meta mono" data-reveal>
+        <span>{formatDate(pubDate)}</span>
+        {updatedDate && <span>· Updated {formatDate(updatedDate)}</span>}
+        <span>· {readingTime(post.body ?? '')}</span>
+        {originally && <span>· First posted on {originally}</span>}
         {placeholder && <Placeholder tag />}
       </div>
       <h1 transition:name={`post-title-${post.id}`}>{title}</h1>
-      <p class="lede serif" data-reveal style="--i:1">{description}</p>
-      <ul class="tags">
-        {tags.map((t) => <li class="pill">#{t}</li>)}
-      </ul>
+      <p class="lede" data-reveal style="--i:1">{description}</p>
     </header>
+
+    {
+      (cover || points) && (
+        <div class:list={['glance', { solo: !cover || !points }]} data-reveal style="--i:2">
+          {cover && (
+            <figure class="fig">
+              <ArticleCover cover={cover} />
+            </figure>
+          )}
+          {points && (
+            <div class="keys">
+              <p class="mono kh">Key points</p>
+              <ol>
+                {points.map((pt) => (
+                  <li>{pt}</li>
+                ))}
+              </ol>
+            </div>
+          )}
+        </div>
+      )
+    }
 
     <div class="layout">
       {
@@ -154,24 +171,68 @@ const toc = headings.filter((h) => h.depth === 2);
     margin-bottom: 1.4rem;
   }
   h1 {
-    font-size: clamp(2.4rem, 1.2rem + 3.5vw, 4.4rem);
-    line-height: 1;
+    max-width: 24ch;
+    font-size: clamp(2rem, 1.1rem + 2.6vw, 3.4rem);
+    line-height: 1.05;
     letter-spacing: -0.035em;
   }
+  .meta {
+    font-size: 0.8rem;
+  }
   .lede {
-    margin: 1.6rem 0 0;
-    max-width: 40ch;
-    font-size: clamp(1.4rem, 1.1rem + 1.2vw, 2.1rem);
-    line-height: 1.2;
+    margin: 1.3rem 0 0;
+    max-width: 52ch;
+    font-size: clamp(1.1rem, 1rem + 0.5vw, 1.35rem);
+    line-height: 1.5;
     color: var(--ink-2);
   }
-  .tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-    list-style: none;
-    padding: 0;
-    margin: 1.6rem 0 0;
+  .glance {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: clamp(1rem, 2.5vw, 2rem);
+    align-items: center;
+    margin-top: clamp(2rem, 4vw, 3rem);
+    padding: 0.8rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--card);
+  }
+  .glance.solo {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 760px;
+  }
+  .fig {
+    margin: 0;
+    overflow: hidden;
+    border-radius: calc(var(--radius) - 6px);
+  }
+  .keys {
+    padding: 0.6rem 1rem 0.6rem 0.4rem;
+  }
+  .kh {
+    margin: 0 0 0.8rem;
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+  .keys ol {
+    display: grid;
+    gap: 0.8rem;
+    margin: 0;
+    padding-left: 1.2rem;
+    font-size: 1rem;
+    line-height: 1.45;
+  }
+  .keys li::marker {
+    color: var(--accent);
+    font-weight: 700;
+  }
+  @media (max-width: 860px) {
+    .glance {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .keys {
+      padding: 0.4rem 0.6rem 0.8rem;
+    }
   }
 
   .layout {
