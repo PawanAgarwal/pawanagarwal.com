@@ -1,5 +1,5 @@
 ---
-// Cover pictures for featured writing: a small diagram of each piece's main idea,
+// Cover pictures for writing: a small diagram of each piece's main idea,
 // in the same style as the project diagrams.
 interface Props {
   cover: string;
@@ -121,6 +121,233 @@ const gaps = ['Scaling sub-agents', 'Headless auth', 'Tool-chain visibility', 'S
         <rect class="bar" x="140" y="154" width="400" height="24" rx="4" />
         <text class="big" x="540" y="220" text-anchor="end">≈ 400</text>
         <text class="s" x="40" y="290">Latency: over 30 s → about 7 s</text>
+      </svg>
+    )
+  }
+  {
+    cover === 'attack' && (
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="A poisoned prompt enters an agent made of instructions, retrieval and API calls; a chatbot would produce dangerous text, an agent produces dangerous transactions">
+        <rect class="box" x="30" y="128" width="130" height="84" rx="8" />
+        <text class="n" x="95" y="164" text-anchor="middle">Poisoned</text>
+        <text class="n" x="95" y="184" text-anchor="middle">prompt</text>
+        <text class="s" x="95" y="202" text-anchor="middle">or context</text>
+        <line class="wire" x1="160" y1="170" x2="208" y2="170" marker-end="url(#ar-a)" />
+        <rect class="box" x="210" y="70" width="170" height="200" rx="8" />
+        <text class="n" x="295" y="100" text-anchor="middle">Agent</text>
+        {['Instructions', 'Retrieval', 'API calls'].map((c, i) => (
+          <g>
+            <rect class="chip" x="226" y={118 + i * 46} width="138" height="36" rx="6" />
+            <text class="c" x="295" y={141 + i * 46} text-anchor="middle">{c}</text>
+          </g>
+        ))}
+        <line class="wire" x1="380" y1="130" x2="418" y2="100" marker-end="url(#ar-a)" />
+        <line class="wire" x1="380" y1="210" x2="418" y2="240" marker-end="url(#ar-a)" />
+        <rect class="box" x="420" y="66" width="150" height="66" rx="8" />
+        <text class="s" x="495" y="92" text-anchor="middle">A chatbot says</text>
+        <text class="n" x="495" y="114" text-anchor="middle">dangerous text</text>
+        <rect class="gap" x="420" y="206" width="150" height="66" rx="8" />
+        <text class="s" x="495" y="232" text-anchor="middle">An agent does</text>
+        <text class="q" x="495" y="254" text-anchor="middle">dangerous actions</text>
+        <text class="s" x="30" y="316">Red teaming now spans code and cognition.</text>
+        <defs>
+          <marker id="ar-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M0 0L10 5L0 10z" class="ah" />
+          </marker>
+        </defs>
+      </svg>
+    )
+  }
+  {
+    cover === 'codex' && (
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="A Langfuse feature built in about 5 hours over 7 iterations: about 1 hour of Codex coding and 4 hours of review and tests">
+        <text class="n" x="40" y="50">One feature, one weekend</text>
+        <text class="s" x="40" y="72">Prompt export and import for Langfuse · 7 iterations</text>
+        <rect class="bar" x="40" y="100" width="104" height="40" rx="5" />
+        <rect class="mutbar" x="148" y="100" width="412" height="40" rx="5" />
+        <text class="a" x="40" y="164">Codex ≈ 1 h coding</text>
+        <text class="s" x="560" y="164" text-anchor="end">Me ≈ 4 h review and tests</text>
+        <line class="axis" x1="40" y1="196" x2="560" y2="196" />
+        <text class="s" x="40" y="232">Cursor, Windsurf</text>
+        <text class="n" x="200" y="232">UI and backend drifted out of sync</text>
+        <text class="s" x="40" y="270">Codex</text>
+        <text class="q" x="200" y="270">Backend, auth and UI in one pull request</text>
+        <text class="s" x="40" y="314">Still missing: end-to-end tests and new dependencies.</text>
+      </svg>
+    )
+  }
+  {
+    cover === 'deepseek' && (
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="DeepSeek compared with earlier frontier models: training cost 100 million to 5 million dollars, GPUs 100,000 to 2,000, API price 15 to 1.2 dollars per million tokens">
+        <text class="n" x="40" y="44">What DeepSeek cut</text>
+        <text class="s" x="560" y="44" text-anchor="end">earlier frontier → DeepSeek</text>
+        {[
+          ['Training cost', '$100M', '$5M', 0.05],
+          ['GPUs needed', '100,000', '2,000', 0.02],
+          ['API price, per M tokens', '$15', '$1.20', 0.08],
+        ].map(([n, a, b, f], i) => {
+          const y = 84 + i * 80;
+          return (
+            <g>
+              <text class="s" x="40" y={y}>{n}</text>
+              <rect class="mutbar" x="40" y={y + 10} width="400" height="16" rx="4" />
+              <text class="c" x="450" y={y + 23}>{a}</text>
+              <rect class="bar" x="40" y={y + 32} width={Math.max(8, 400 * (f as number))} height="16" rx="4" />
+              <text class="a" x={Math.max(8, 400 * (f as number)) + 50} y={y + 45}>{b}</text>
+            </g>
+          );
+        })}
+        <text class="s" x="40" y="322">The cheap reasoning model agentic AI was waiting for.</text>
+      </svg>
+    )
+  }
+  {
+    cover === 'offsec' && (
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="In 30 days three AI labs shipped bug-hunting agents, while XBow raised 117 million, Tenzai 75 million and Terra 30 million, and four AI security startups were acquired">
+        <text class="n" x="40" y="44">30 days: labs ship bug hunters</text>
+        {[
+          ['OpenAI', 'Aardvark'],
+          ['Google DeepMind', 'CodeMender'],
+          ['Anthropic', 'Claude Sonnet 4.5'],
+        ].map(([a, b], i) => (
+          <g>
+            <rect class="box" x="40" y={62 + i * 62} width="220" height="50" rx="8" />
+            <text class="s" x="56" y={82 + i * 62}>{a}</text>
+            <text class="n" x="56" y={102 + i * 62}>{b}</text>
+          </g>
+        ))}
+        <text class="n" x="300" y="44">…and money follows</text>
+        {[
+          ['XBow', 117],
+          ['Tenzai', 75],
+          ['Terra', 30],
+        ].map(([n, v], i) => (
+          <g>
+            <text class="s" x="300" y={84 + i * 34}>{n}</text>
+            <rect class="bar" x="360" y={72 + i * 34} width={(v as number) * 1.5} height="16" rx="4" />
+            <text class="c" x={366 + (v as number) * 1.5} y={85 + i * 34}>${v}M</text>
+          </g>
+        ))}
+        <text class="s" x="300" y="200">Acquired</text>
+        {['SPLX → Zscaler', 'Protect AI → Palo Alto', 'Lakera → Check Point', 'Mayhem → Bugcrowd'].map((t, i) => (
+          <text class="c2" x="300" y={222 + i * 20}>{t}</text>
+        ))}
+        <text class="s" x="40" y="322">The hacking arms race just went autonomous.</text>
+      </svg>
+    )
+  }
+  {
+    cover === 'compute' && (
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Compute per answer: simple inference 1x, chain of thought about 10x, agentic reasoning about 100x">
+        <text class="n" x="40" y="44">Compute per answer</text>
+        <text class="s" x="560" y="44" text-anchor="end">log scale</text>
+        {[
+          ['Simple inference', 'GPT-4o · one step', '1×', 30],
+          ['Chain of thought', 'DeepSeek R1, OpenAI o1', '≈10×', 200],
+          ['Agentic reasoning', 'plans, acts, reflects', '≈100×', 370],
+        ].map(([n, d, x, w], i) => {
+          const y = 78 + i * 76;
+          return (
+            <g>
+              <text class="n" x="40" y={y}>{n}</text>
+              <text class="s" x="40" y={y + 18}>{d}</text>
+              <rect class={i === 0 ? 'mutbar' : 'bar'} x="40" y={y + 28} width={w as number} height="18" rx="4" opacity={i === 1 ? 0.55 : 1} />
+              <text class="a" x={(w as number) + 52} y={y + 42}>{x}</text>
+            </g>
+          );
+        })}
+      </svg>
+    )
+  }
+  {
+    cover === 'rag' && (
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="A focused prompt with relevant context versus a prompt stuffed with irrelevant text; accuracy fell 55.9 percent on average across 13 models">
+        <text class="n" x="40" y="44">Focused context</text>
+        <rect class="box" x="40" y="58" width="230" height="170" rx="8" />
+        {[0, 1, 2].map((i) => (
+          <rect class="bar" x="60" y={80 + i * 30} width={150 - i * 30} height="16" rx="4" />
+        ))}
+        <text class="s" x="60" y="200">question + relevant chunks</text>
+        <text class="n" x="330" y="44">Stuffed context</text>
+        <rect class="box" x="330" y="58" width="230" height="170" rx="8" />
+        {[0, 1, 2, 3, 4].map((i) => (
+          <rect class="mutbar" x={350 + (i % 2) * 20} y={74 + i * 22} width={170 - (i % 3) * 30} height="12" rx="3" />
+        ))}
+        <rect class="bar" x="350" y="186" width="70" height="12" rx="3" />
+        <text class="s" x="350" y="216">+ Wikipedia, news, SEC filings</text>
+        <text class="big" x="330" y="280">−55.9%</text>
+        <text class="s" x="330" y="302">average accuracy, 13 models</text>
+        <text class="s" x="40" y="280">Filter, re-rank, set relevance thresholds.</text>
+        <text class="s" x="40" y="302">Reasoning doesn't rescue bad retrieval.</text>
+      </svg>
+    )
+  }
+  {
+    cover === 'dec2025' && (
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Reliability, context length and autonomy all jumped in December 2025; Andrej Karpathy's workflow went from mostly manual in November to 80 percent AI-driven in December">
+        <text class="n" x="40" y="44">What jumped in December 2025</text>
+        {['Reliability', 'Context length', 'Autonomy'].map((n, i) => (
+          <g>
+            <rect class="box" x={40 + i * 178} y="62" width="166" height="56" rx="8" />
+            <text class="n" x={123 + i * 178} y="96" text-anchor="middle">{n} ↑</text>
+          </g>
+        ))}
+        <text class="s" x="40" y="150">Agents now run for 30 minutes to hours on one task.</text>
+        <text class="n" x="40" y="196">One engineer's workflow (Andrej Karpathy)</text>
+        <text class="s" x="40" y="232">Nov</text>
+        <rect class="mutbar" x="90" y="218" width="470" height="20" rx="4" />
+        <text class="c" x="550" y="233" text-anchor="end" style="fill: var(--bg)">mostly manual</text>
+        <text class="s" x="40" y="276">Dec</text>
+        <rect class="bar" x="90" y="262" width="376" height="20" rx="4" />
+        <rect class="mutbar" x="470" y="262" width="90" height="20" rx="4" />
+        <text class="a" x="90" y="306">80% AI-driven</text>
+      </svg>
+    )
+  }
+  {
+    cover === 'vibecoding' && (
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="What worked in vibe coding and what didn't">
+        <text class="q" x="40" y="44">What worked</text>
+        {['Hand off setup, auth and API plumbing', 'Spend the time on customers and design', 'Windsurf wrote tests and fixed issues itself'].map((t, i) => (
+          <g>
+            <rect class="box" x="40" y={60 + i * 58} width="250" height="46" rx="8" />
+            <text class="c" x="56" y={88 + i * 58}>✓ {t}</text>
+          </g>
+        ))}
+        <text class="n" x="310" y="44">What didn't</text>
+        {['A month of quota gone in a week', 'New code instead of reusing old', 'Forgot instructions in 30 minutes', 'Repeated mistakes already fixed'].map((t, i) => (
+          <g>
+            <rect class="chip" x="310" y={60 + i * 58} width="250" height="46" rx="8" />
+            <text class="c2" x="326" y={88 + i * 58}>✗ {t}</text>
+          </g>
+        ))}
+        <text class="s" x="40" y="318">Real gains, with a human keeping watch.</text>
+      </svg>
+    )
+  }
+  {
+    cover === 'abliterate' && (
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Abliteration cut an open model's refusal rate from over 90 percent to 2 to 12 percent, with capability barely changed, for about 4,400 dollars of compute">
+        <text class="n" x="40" y="44">Refusing harmful requests</text>
+        <text class="s" x="40" y="82">Open model</text>
+        <rect class="mutbar" x="150" y="68" width="370" height="20" rx="4" />
+        <text class="c" x="528" y="83">90%+</text>
+        <text class="s" x="40" y="122">Abliterated</text>
+        <rect class="bar" x="150" y="108" width="8" height="20" rx="3" />
+        <rect class="gap" x="150" y="108" width="45" height="20" rx="3" />
+        <text class="a" x="204" y="123">2–12%</text>
+        <line class="axis" x1="40" y1="160" x2="560" y2="160" />
+        {[
+          ['Capability', 'barely changed'],
+          ['Compute cost', '≈ $4,400'],
+          ['Public builds', 'within days'],
+        ].map(([n, v], i) => (
+          <g>
+            <text class="s" x={40 + i * 180} y="198">{n}</text>
+            <text class="n" x={40 + i * 180} y="222">{v}</text>
+          </g>
+        ))}
+        <text class="s" x="40" y="290">Offensive cyber skills, a prompt away for non-experts.</text>
+        <text class="s" x="40" y="312">Defenders need governance, provenance and explicit authorization.</text>
       </svg>
     )
   }

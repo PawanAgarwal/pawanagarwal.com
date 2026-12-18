@@ -1,13 +1,13 @@
 ---
 import type { CollectionEntry } from 'astro:content';
-import { formatDate, readingTime } from '../utils';
+import { postDate, readingTime } from '../utils';
 
 interface Props {
   post: CollectionEntry<'blog'>;
   index?: number;
 }
 const { post, index = 0 } = Astro.props;
-const { title, description, pubDate, external, source } = post.data;
+const { title, description, external, source } = post.data;
 const href = external ?? `/blog/${post.id}/`;
 ---
 
@@ -19,7 +19,7 @@ const href = external ?? `/blog/${post.id}/`;
  
   {...external ? { target: '_blank', rel: 'noopener' } : {}}
 >
-  <span class="date mono">{formatDate(pubDate, 'short')}</span>
+  <span class="date mono">{postDate(post.data)}</span>
   <span class="main">
     <span class="title" transition:name={`post-title-${post.id}`}>{title}</span>
     <span class="desc">{description}</span>

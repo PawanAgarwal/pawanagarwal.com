@@ -1,10 +1,16 @@
 ---
-title: 'The AI step-function change of December 2025'
-description: 'Agents existed before. What changed was reliability, context length and autonomy, and with them long-running workflows.'
+title: 'December 2025: when agents started finishing the job'
+description: 'Reliability, context length and autonomy jumped together, and long-running agents moved from demos into daily work, for coders and everyone else.'
 pubDate: 2026-02-01
 tags: [agents]
 stage: seedling
 originally: LinkedIn
+theme: 'agents'
+cover: 'dec2025'
+points:
+  - 'New models in December 2025 made agents reliable enough for long-running, end-to-end work.'
+  - 'Andrej Karpathy''s workflow went from mostly manual in November to 80% AI-driven in December.'
+  - 'The boost is spreading beyond coders, and GPU rental prices spiked again.'
 ---
 
 From December 2025 onward, we're seeing a massive shift in AI capabilities that's transforming how we work, build, and innovate. Agents existed before, but what changed was reliability, context length, and autonomy, unlocking long-running, end-to-end workflows of much higher complexity.

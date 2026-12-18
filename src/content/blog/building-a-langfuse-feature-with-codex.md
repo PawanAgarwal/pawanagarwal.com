@@ -1,10 +1,16 @@
 ---
-title: 'I built a Langfuse feature with Codex in a weekend'
-description: 'Cursor and Windsurf could not keep a TypeScript UI and backend in sync. Codex could: 7 iterations in about 5 hours.'
+title: 'Codex extended a real codebase where other tools stalled'
+description: 'I built Langfuse''s missing prompt export and import in a weekend: 7 iterations in about 5 hours, with Codex writing the code and me reviewing it.'
 pubDate: 2025-06-15
 tags: [coding-agents]
 stage: budding
 originally: LinkedIn
+theme: 'building'
+cover: 'codex'
+points:
+  - 'Cursor and Windsurf couldn''t keep Langfuse''s TypeScript UI and backend in sync.'
+  - 'Codex reasoned across the whole repo and shipped backend, auth and UI as one pull request.'
+  - 'About 1 hour of agent coding and 4 hours of my review and tests. End-to-end tests are still missing.'
 ---
 
 OpenAI Codex just pushed vibe coding from \~70% to \~90% reality. We're edging toward a world where, if you can think it, you can build it. No IDE, no compiler—just you, your imagination, and a prompt.

@@ -30,3 +30,11 @@ export const STAGES = {
   budding: { label: 'Budding', icon: '🌿', hint: 'Taking shape, edited a few times.' },
   evergreen: { label: 'Evergreen', icon: '🌳', hint: 'Mature and kept up to date.' },
 } as const;
+
+// The bigger themes Writing is grouped under, in page order.
+export const THEMES = [
+  { id: 'agents', name: 'Agents at work', line: 'What it takes for AI agents to do real work reliably, and what that changes for software businesses.' },
+  { id: 'security', name: 'AI and security', line: 'Agents are changing both sides of security: who can attack, and how we defend.' },
+  { id: 'building', name: 'Building with AI', line: 'Hands-on lessons from coding agents, RAG and serving models in production.' },
+  { id: 'compute', name: 'Models and compute', line: 'Why reasoning costs more compute, and what cheaper models unlock.' },
+] as const;

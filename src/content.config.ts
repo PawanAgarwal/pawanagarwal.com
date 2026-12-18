@@ -30,6 +30,8 @@ const blog = defineCollection({
     cover: z.string().optional(),
     // The work project this piece relates to, so Home can show them together.
     related: z.string().optional(),
+    // Bigger theme the piece belongs to, for grouping on Writing (see THEMES in consts.ts).
+    theme: z.enum(['agents', 'security', 'building', 'compute']).optional(),
   }),
 });
 

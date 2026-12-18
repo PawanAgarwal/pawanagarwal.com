@@ -1,10 +1,16 @@
 ---
-title: 'Sharper RAG comes from less irrelevant data'
-description: 'Stuffing prompts with irrelevant text cut accuracy by 55.9% on average. Five takeaways for agent and RAG builders.'
+title: 'Better RAG means less noise, not more data'
+description: 'Irrelevant context cut accuracy by 55.9% on average across 13 models. Five lessons for building accurate agents and RAG.'
 pubDate: 2025-05-15
 tags: [rag, llms]
 stage: budding
 originally: LinkedIn
+theme: 'building'
+cover: 'rag'
+points:
+  - 'Adding irrelevant text to prompts dropped accuracy 55.9% on average (MIT study, 13 models).'
+  - 'Smarter chunking, re-ranking and relevance thresholds are table stakes; reasoning doesn''t rescue bad retrieval.'
+  - 'Bigger isn''t always better: some 7B models held up better than 39B and 100B ones.'
 ---
 
 The secret to sharper RAG and LLM performance isn't more data, but "less irrelevant data".

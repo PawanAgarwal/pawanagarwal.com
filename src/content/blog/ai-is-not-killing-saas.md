@@ -1,14 +1,19 @@
 ---
-title: 'AI is not killing SaaS'
-description: 'Raw models are talent. Orchestration and specialization are where reliability, and the new moats, come from.'
+title: 'AI isn''t killing SaaS. It''s turning it into digital labor'
+description: 'A raw model is a 60%-reliable employee. Orchestration and specialization take it past 95%, and that is where the new economies of scale and moats are.'
 pubDate: 2026-02-10
 tags: [agents, strategy]
 stage: budding
 originally: LinkedIn
 featured: 4
 pull: Raw models = talent. Orchestration + specialization = reliability and moats.
-cover: saas
+cover: 'saas'
 related: salesforce-agentforce-platform
+theme: 'agents'
+points:
+  - 'A foundation model alone is talent without executive function: about 60% reliable.'
+  - 'An orchestration layer (planning, memory, recovery, guardrails) lifts digital employees past 95%.'
+  - 'Scale economics shift from the user interface to agent engineering; adaptive incumbents become workforce platforms.'
 ---
 
 AI is not killing SaaS; rather, it is transforming the landscape of digital labor. The notion that AI will replace SaaS overlooks the evolution of economies of scale and the shift towards becoming digital labor providers.

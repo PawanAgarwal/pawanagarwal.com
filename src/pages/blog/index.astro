@@ -1,150 +1,171 @@
 ---
 import Base from '../../layouts/Base.astro';
-import PostRow from '../../components/PostRow.astro';
+import WritingCard from '../../components/WritingCard.astro';
 import { getPosts } from '../../utils';
-import FeaturedWriting from '../../components/FeaturedWriting.astro';
+import { THEMES } from '../../consts';
 
+// Writing: every piece in date order, newest first, grouped by year so each
+// one reads in its time. Themes are filters, not the grouping.
 const posts = await getPosts();
-const elsewhere = posts.filter((p) => p.data.external).length;
+const years = [...new Set(posts.map((p) => p.data.pubDate.getUTCFullYear()))].sort((a, b) => b - a);
+const byYear = years.map((y) => ({ y, items: posts.filter((p) => p.data.pubDate.getUTCFullYear() === y) }));
+const themes = THEMES.map((t) => ({ ...t, n: posts.filter((p) => p.data.theme === t.id).length })).filter((t) => t.n > 0);
 ---
 
 <Base title="Writing" description="Articles and short essays by Pawan Agarwal on AI agents, AI platforms and security.">
   <section class="container page">
-    <p class="eyebrow" data-reveal>Writing · {posts.length} pieces</p>
+    <p class="eyebrow" data-reveal>Writing · {posts.length} pieces · {years[years.length - 1]}–{years[0]}</p>
     <h1 class="title" data-reveal style="--i:1">Writing</h1>
     <p class="intro" data-reveal style="--i:2">
-      Articles published in Forbes and on company blogs, and short essays on AI agents and security, most of them first
-      posted on LinkedIn. Talks and interviews are in <a href="/talks/">Speaking</a>.
+      Articles in Forbes and on company blogs, and short essays, most first posted on LinkedIn. Newest first, each with
+      its date and a picture of its main idea. Talks and interviews are in <a href="/talks/">Speaking</a>.
     </p>
 
-    <div class="feat">
-      <p class="eyebrow" data-reveal>Featured</p>
-      <FeaturedWriting />
-    </div>
-
-    <h2 class="all-h" data-reveal>All writing</h2>
-
-    <div class="filters" data-reveal style="--i:3" role="group" aria-label="Filter posts">
-      <button type="button" class="chip active" data-filter="all">All</button>
-      <button type="button" class="chip" data-filter="stage:elsewhere">Published elsewhere ({elsewhere})</button>
-      <button type="button" class="chip" data-filter="stage:essay">Essays ({posts.length - elsewhere})</button>
-    </div>
-
-    <div class="posts">
+    <div class="filters" data-reveal style="--i:3" role="group" aria-label="Filter by theme">
+      <button type="button" class="chip active" data-theme="all">All <span class="ct">{posts.length}</span></button>
       {
-        posts.map((post, i) => (
-          <div
-            class="item"
-            data-stage={post.data.external ? 'elsewhere' : 'essay'}
-            data-tags={post.data.tags.join(' ')}
-          >
-            <PostRow post={post} index={i} />
-          </div>
+        themes.map((t) => (
+          <button type="button" class="chip" data-theme={t.id}>
+            {t.name} <span class="ct">{t.n}</span>
+          </button>
         ))
       }
     </div>
-    <p class="empty" hidden>Nothing here yet. Try another filter.</p>
+
+    {
+      byYear.map(({ y, items }) => (
+        <section class="year" data-year>
+          <h2 class="yh" data-reveal>{y}</h2>
+          <div class="grid">
+            {items.map((p, i) => (
+              <div class="item" data-item-theme={p.data.theme ?? ''}>
+                <WritingCard post={p} index={i % 3} />
+              </div>
+            ))}
+          </div>
+        </section>
+      ))
+    }
   </section>
 </Base>
 
 <script>
-  function initFilters() {
-    const chips = [...document.querySelectorAll<HTMLButtonElement>('[data-filter]')];
-    const items = [...document.querySelectorAll<HTMLElement>('.posts .item')];
-    const empty = document.querySelector<HTMLElement>('.empty');
+  function initThemeFilter() {
+    const chips = [...document.querySelectorAll<HTMLButtonElement>('[data-theme]')];
     if (!chips.length) return;
     chips.forEach((chip) =>
       chip.addEventListener('click', () => {
+        const want = chip.dataset.theme!;
         chips.forEach((c) => c.classList.toggle('active', c === chip));
-        const [kind, value] = chip.dataset.filter!.split(':');
-        let shown = 0;
-        items.forEach((item) => {
-          const ok =
-            kind === 'all' ||
-            (kind === 'stage' && item.dataset.stage === value) ||
-            (kind === 'tag' && item.dataset.tags!.split(' ').includes(value));
-          item.hidden = !ok;
-          if (ok) shown++;
+        document.querySelectorAll<HTMLElement>('[data-year]').forEach((year) => {
+          let shown = 0;
+          year.querySelectorAll<HTMLElement>('.item').forEach((item) => {
+            const ok = want === 'all' || item.dataset.itemTheme === want;
+            item.hidden = !ok;
+            if (ok) shown++;
+          });
+          year.hidden = shown === 0;
         });
-        if (empty) empty.hidden = shown > 0;
       }),
     );
   }
-  document.addEventListener('astro:page-load', initFilters);
+  document.addEventListener('astro:page-load', initThemeFilter);
 </script>
 
 <style>
   .intro a {
     color: var(--accent);
   }
-  .feat {
-    display: grid;
-    gap: 1.2rem;
-    margin: clamp(3rem, 6vw, 5rem) 0 clamp(4rem, 8vw, 6rem);
-  }
-  .all-h {
-    margin: 0 0 1.5rem;
-    font-size: clamp(2rem, 1.2rem + 3vw, 3.6rem);
-    letter-spacing: -0.04em;
-    line-height: 1;
-  }
-
   .page {
     padding-top: clamp(8rem, 16vw, 12rem);
   }
   .title {
     margin-top: 1.2rem;
-    font-size: clamp(2.8rem, 1rem + 6vw, 6.5rem);
+    font-size: clamp(2.8rem, 1rem + 5vw, 5.5rem);
     line-height: 0.95;
     letter-spacing: -0.05em;
   }
-  .title em {
-    font-weight: 400;
-    color: var(--accent);
-  }
   .intro {
-    max-width: 46ch;
-    margin: 2rem 0 3rem;
-    font-size: clamp(1.1rem, 1rem + 0.5vw, 1.4rem);
+    max-width: 52ch;
+    margin: 1.6rem 0 1.6rem;
+    font-size: clamp(1.05rem, 1rem + 0.4vw, 1.3rem);
+    line-height: 1.5;
     color: var(--ink-2);
   }
   .filters {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
     gap: 0.5rem;
-    margin-bottom: 2.5rem;
   }
   .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.45rem 0.95rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: transparent;
     font: inherit;
     font-size: 0.92rem;
-    padding: 0.5rem 1rem;
-    border-radius: 999px;
-    border: 1px solid var(--line);
-    background: transparent;
     color: var(--ink);
     cursor: pointer;
-    transition: background-color 0.25s, color 0.25s, border-color 0.25s;
+    transition: border-color 0.25s, background-color 0.25s;
   }
   .chip:hover {
     border-color: color-mix(in srgb, var(--ink) 35%, transparent);
   }
   .chip.active {
     background: var(--bg-2);
-    color: var(--ink);
     border-color: color-mix(in srgb, var(--ink) 45%, transparent);
   }
-  .sep {
-    width: 1px;
-    height: 1.5rem;
-    margin-inline: 0.4rem;
-    background: var(--line);
-  }
-  .posts {
-    border-bottom: 1px solid var(--line);
-  }
-  .empty {
+  .ct {
+    font-size: 0.78rem;
     color: var(--muted);
-    padding: 2rem 0;
+  }
+  .year {
+    display: grid;
+    grid-template-columns: 7rem minmax(0, 1fr);
+    gap: clamp(1rem, 3vw, 2.5rem);
+    padding-top: clamp(2.5rem, 5vw, 4rem);
+  }
+  .year[hidden] {
+    display: none;
+  }
+  .yh {
+    position: sticky;
+    top: 6rem;
+    align-self: start;
+    padding-top: 1rem;
+    border-top: 2px solid var(--ink);
+    font-size: clamp(1.8rem, 1.2rem + 1.6vw, 2.6rem);
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(0.9rem, 1.6vw, 1.2rem);
+    align-items: start;
+  }
+  .item {
+    display: grid;
+  }
+  @media (max-width: 1100px) {
+    .grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 760px) {
+    .year {
+      grid-template-columns: 1fr;
+    }
+    .yh {
+      position: static;
+    }
+  }
+  @media (max-width: 560px) {
+    .grid {
+      grid-template-columns: 1fr;
+    }
   }
 </style>
