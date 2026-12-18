@@ -9,7 +9,9 @@ import Placeholder from '../components/Placeholder.astro';
 import SpinBadge from '../components/SpinBadge.astro';
 import { getPosts, getWork } from '../utils';
 
-const work = (await getWork()).slice(0, 3);
+const allWork = await getWork();
+const work = allWork.filter((p) => p.data.kind === 'career').slice(0, 3);
+const lab = allWork.filter((p) => p.data.kind === 'lab');
 const posts = (await getPosts()).slice(0, 4);
 ---
 
@@ -78,6 +80,22 @@ const posts = (await getPosts()).slice(0, 4);
     </div>
     <div class="work-grid">
       {work.map((p, i) => <WorkCard project={p} index={i} size={i === 0 ? 'large' : 'small'} />)}
+    </div>
+  </section>
+
+  <!-- LAB -->
+  <section class="container block">
+    <div class="block-head">
+      <div>
+        <p class="eyebrow" data-reveal>From the lab</p>
+        <h2 class="section-title" data-reveal style="--i:1">
+          Side <em class="serif">projects</em>
+        </h2>
+      </div>
+      <a href="/work/#lab" class="link-arrow" data-reveal style="--i:2">See them all <span aria-hidden="true">→</span></a>
+    </div>
+    <div class="lab-grid">
+      {lab.map((p, i) => <WorkCard project={p} index={i} />)}
     </div>
   </section>
 
@@ -272,6 +290,11 @@ const posts = (await getPosts()).slice(0, 4);
   .work-grid > :global(.large) {
     grid-column: 1 / -1;
   }
+  .lab-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(1rem, 2.5vw, 2rem);
+  }
 
   .numbers {
     display: grid;
@@ -367,7 +390,8 @@ const posts = (await getPosts()).slice(0, 4);
   }
 
   @media (max-width: 860px) {
-    .work-grid {
+    .work-grid,
+    .lab-grid {
       grid-template-columns: 1fr;
     }
     .now-card {

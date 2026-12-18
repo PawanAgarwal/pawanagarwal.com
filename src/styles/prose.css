@@ -113,3 +113,55 @@
   background: var(--line);
   margin-block: 3em;
 }
+
+/* Charts and figures inside long-form pages break out wider than the text column. */
+.prose > figure {
+  width: min(1100px, calc(100vw - 2 * var(--gutter)));
+  margin-left: 50% !important;
+  transform: translateX(-50%);
+}
+.prose > figure + p {
+  margin-top: 0;
+}
+
+/* Numbered step list used on case studies. */
+.prose ol.steps {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 0;
+  counter-reset: none;
+}
+.prose ol.steps li {
+  display: grid;
+  gap: 0.2rem;
+  margin: 0;
+  padding: 1rem 0 1rem 1.2rem;
+  border-left: 2px solid var(--line);
+  position: relative;
+}
+.prose ol.steps li::before {
+  content: '';
+  position: absolute;
+  left: -7px;
+  top: 1.35rem;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.prose ol.steps .mono {
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+.prose ol.steps strong {
+  font-size: 1.15rem;
+}
+
+.prose .note {
+  padding: 0.8rem 1rem;
+  border-radius: 12px;
+  background: var(--bg-2);
+  font-size: 0.9rem;
+  color: var(--muted);
+}

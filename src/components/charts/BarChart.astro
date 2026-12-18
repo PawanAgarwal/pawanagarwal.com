@@ -1,0 +1,179 @@
+---
+// Horizontal bar chart as HTML rows. Supports one or two values per row
+// (e.g. strategy vs benchmark) and negative values around a centre line.
+interface Row {
+  label: string;
+  values: number[];
+  note?: string;
+  highlight?: boolean;
+}
+interface Props {
+  rows: Row[];
+  keys: { label: string; color: string }[];
+  format?: 'pct' | 'num' | 'x';
+  title?: string;
+  caption?: string;
+  digits?: number;
+}
+const { rows, keys, format = 'num', title, caption, digits = 2 } = Astro.props;
+const all = rows.flatMap((r) => r.values);
+const max = Math.max(0, ...all);
+const min = Math.min(0, ...all);
+const span = max - min || 1;
+const zeroAt = (-min / span) * 100;
+const fmt = (v: number) =>
+  format === 'pct' ? `${v > 0 ? '+' : ''}${(v * 100).toFixed(0)}%` : format === 'x' ? `${v}×` : v.toFixed(digits);
+---
+
+<figure class="bars">
+  {title && <figcaption class="title">{title}</figcaption>}
+  {
+    keys.length > 1 && (
+      <div class="legend">
+        {keys.map((k) => (
+          <span class="key">
+            <i style={`--c:${k.color}`} />
+            {k.label}
+          </span>
+        ))}
+      </div>
+    )
+  }
+  <div class="rows">
+    {
+      rows.map((r, i) => (
+        <div class:list={['row', { hl: r.highlight }]} data-reveal style={`--i:${i}`}>
+          <span class="label">
+            {r.label}
+            {r.note && <small>{r.note}</small>}
+          </span>
+          <span class="track">
+            {min < 0 && <span class="axis" style={`left:${zeroAt}%`} />}
+            {r.values.map((v, k) => {
+              const w = (Math.abs(v) / span) * 100;
+              const left = v >= 0 ? zeroAt : zeroAt - w;
+              return (
+                <span
+                  class="bar"
+                  style={`--c:${keys[k].color}; left:${left}%; --w:${w}%; top:${(k / r.values.length) * 100}%; height:${100 / r.values.length}%`}
+                >
+                  <b class:list={{ neg: v < 0 }}>{fmt(v)}</b>
+                </span>
+              );
+            })}
+          </span>
+        </div>
+      ))
+    }
+  </div>
+  {caption && <p class="caption">{caption}</p>}
+</figure>
+
+<style>
+  .bars {
+    margin: 2.5rem 0;
+    padding: clamp(1rem, 3vw, 1.8rem);
+    border-radius: var(--radius);
+    border: 1px solid var(--line);
+    background: var(--card);
+  }
+  .title {
+    font-weight: 700;
+    font-size: 1.1rem;
+    margin-bottom: 0.6rem;
+  }
+  .legend {
+    display: flex;
+    gap: 1.2rem;
+    margin-bottom: 1rem;
+    font-size: 0.85rem;
+    color: var(--ink-2);
+  }
+  .key {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  .key i {
+    width: 0.8rem;
+    height: 0.8rem;
+    border-radius: 3px;
+    background: var(--c);
+  }
+  .rows {
+    display: grid;
+    gap: 0.55rem;
+  }
+  .row {
+    display: grid;
+    grid-template-columns: minmax(7rem, 15rem) 1fr;
+    gap: 1rem;
+    align-items: center;
+  }
+  .label {
+    display: grid;
+    font-size: 0.88rem;
+    font-weight: 550;
+    line-height: 1.25;
+  }
+  .label small {
+    font-weight: 400;
+    color: var(--muted);
+    font-size: 0.76rem;
+  }
+  .hl .label {
+    color: var(--accent);
+  }
+  .track {
+    position: relative;
+    height: 2rem;
+    margin-right: 4rem;
+  }
+  .axis {
+    position: absolute;
+    top: -0.2rem;
+    bottom: -0.2rem;
+    width: 1px;
+    background: var(--muted);
+  }
+  .bar {
+    position: absolute;
+    width: 0;
+    background: var(--c);
+    border-radius: 3px;
+    transition: width 1.1s var(--ease-out) calc(var(--i) * 70ms + 150ms);
+  }
+  .row:global(.is-in) .bar {
+    width: var(--w);
+  }
+  .bar b {
+    position: absolute;
+    left: calc(100% + 0.4rem);
+    top: 50%;
+    transform: translateY(-50%);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .bar b.neg {
+    left: auto;
+    right: calc(100% + 0.4rem);
+  }
+  .caption {
+    margin: 1.2rem 0 0;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 1.05rem;
+    color: var(--muted);
+  }
+  @media (max-width: 560px) {
+    .row {
+      grid-template-columns: 1fr;
+      gap: 0.3rem;
+    }
+    .track {
+      margin-left: 2.5rem;
+    }
+  }
+</style>

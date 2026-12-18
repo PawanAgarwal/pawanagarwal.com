@@ -1,0 +1,147 @@
+---
+title: A trend strategy that beat SPY’s Sharpe
+company: Side project
+summary: Rotating across 245 asset classes with 12-month momentum. Walk-forward Sharpe 0.91 vs SPY’s 0.84, with a smaller drawdown, plus an honest log of everything that failed.
+year: '2026'
+role: Quant research
+tags: [Quant research, Python, Backtesting]
+color: '#8FB8FF'
+kind: lab
+order: 11
+stats:
+  - value: '0.91'
+    label: walk-forward Sharpe (SPY 0.84)
+  - value: '−20%'
+    label: max drawdown, month-end (SPY −24%)
+  - value: '8'
+    label: iterations, failures included
+---
+
+import LineChart from '../../components/charts/LineChart.astro';
+import BarChart from '../../components/charts/BarChart.astro';
+import q from '../../data/quant.json';
+
+export const eq = q.equity;
+export const dd = q.drawdown;
+export const wfStart = eq.findIndex((r) => r[0] >= '2019-07');
+
+<aside class="note">Research and backtests, not investment advice. Past performance says little about the future.</aside>
+
+The question: can **established** trend-following techniques, with no exotic signals, find the asset classes in an uptrend and beat the S&P 500’s risk-adjusted return out of sample? The bar was SPY’s Sharpe ratio, measured fairly: same window, same cash rate, trading costs included.
+
+## The answer, in one chart
+
+<LineChart
+  title="Growth of $1, July 2017 – May 2026 (log scale)"
+  x={eq.map((r) => r[0])}
+  series={[
+    { label: 'Trend strategy', color: 'var(--accent)', values: eq.map((r) => r[1]), area: true },
+    { label: 'SPY buy & hold', color: 'var(--ink)', values: eq.map((r) => r[2]), dashed: true },
+  ]}
+  log
+  format="mult"
+  height={400}
+  caption="Monthly rebalancing, 10 bps cost per trade. Both end near 3.6×, but the strategy gets there with less risk."
+/>
+
+The two lines finish in roughly the same place. The difference is the path: the strategy sidesteps the worst of 2020 and 2022, so it earns about the same return with less volatility and shallower drawdowns.
+
+<BarChart
+  title="Walk-forward, out of sample (July 2019 – May 2026)"
+  keys={[
+    { label: 'Strategy', color: 'var(--accent)' },
+    { label: 'SPY', color: 'var(--ink)' },
+  ]}
+  rows={[
+    { label: 'Sharpe ratio', values: [0.91, 0.84], highlight: true },
+    { label: 'Sortino ratio', values: [1.53, 1.31] },
+  ]}
+  caption="The walk-forward picks its parameters each month from past data only: no hindsight."
+/>
+
+## Losing less is the edge
+
+<LineChart
+  title="Drawdown from peak, daily (July 2019 – May 2026)"
+  x={dd.map((r) => r[0])}
+  series={[
+    { label: 'Strategy + daily risk overlay', color: 'var(--accent)', values: dd.map((r) => r[2]), area: true },
+    { label: 'SPY', color: 'var(--ink)', values: dd.map((r) => r[4]), dashed: true },
+  ]}
+  format="pct"
+  zero
+  height={300}
+  caption="Daily data, sampled weekly. SPY’s worst fall was 34%; the strategy with its daily overlay never fell more than 20%."
+/>
+
+<BarChart
+  title="Calendar-year return"
+  keys={[
+    { label: 'Strategy', color: 'var(--accent)' },
+    { label: 'SPY', color: 'var(--ink)' },
+  ]}
+  format="pct"
+  rows={q.yearly.map((y) => ({ label: y[0] === 2026 ? '2026 (Jan–May)' : String(y[0]), values: [y[1], y[2]], highlight: y[0] === 2020 || y[0] === 2022 }))}
+  caption="It lags in calm US bull years and wins big in crashes (2020, 2022) and cross-asset rallies (2025–26)."
+/>
+
+## The rule
+
+- **Universe:** 245 ETFs and proxies across equities, bonds, commodities, real assets, FX, crypto and themes. Daily total-return prices from 2016.
+- **Signal:** 12-month total-return momentum, the classic and most robust horizon.
+- **Trend filter:** only hold assets with positive momentum **and** a price above their 200-day moving average. Anything that doesn’t qualify sits in cash.
+- **Portfolio:** the top 20 by momentum, weighted by inverse volatility, capped at 30% each.
+- **Rebalance:** monthly, with 10 bps cost per trade.
+
+## Eight iterations, most of them wrong
+
+The useful part of this project is the log of mistakes. Each iteration was judged out of sample, and the next one only used what the last one taught.
+
+<BarChart
+  title="Sharpe ratio at each iteration"
+  keys={[{ label: 'Sharpe', color: 'var(--accent)' }]}
+  rows={[
+    { label: '1 · Top-5, multi-horizon', note: 'vol exploded to 28%', values: [0.70] },
+    { label: '2 · + 12% vol targeting', note: 'capped returns', values: [0.72] },
+    { label: '3 · Blend 6m into 12m', note: 'average across variants: diluted', values: [0.39] },
+    { label: '4 · Top-20, 12m only, trend filter', note: 'the published rule', values: [0.91], highlight: true },
+    { label: 'SPY buy & hold', note: 'the bar to beat', values: [0.84] },
+  ]}
+  caption="Iterations 1–3 lost to SPY. Each failure pointed at the fix."
+/>
+
+The biggest single lever was **diversification**. Holding more of the trending assets raised the Sharpe ratio steadily while volatility fell:
+
+<LineChart
+  title="Sharpe ratio vs number of assets held (12-month momentum, inverse-vol)"
+  x={['8 assets', '15 assets', '20 assets', '25 assets']}
+  series={[{ label: 'Sharpe', color: 'var(--blue)', values: [0.86, 0.97, 1.03, 1.06] }]}
+  markers
+  markerLabels={['0.86', '0.97', '1.03', '1.06']}
+  format="num"
+  height={260}
+  caption="33 of 48 parameter combinations beat SPY: a robust family, not a lucky point."
+/>
+
+## Daily trading made it worse
+
+It is tempting to recompute the portfolio every day. On the same daily return stream, that whipsaws assets in and out around the top-20 cut-off and multiplies turnover:
+
+<BarChart
+  title="Sharpe at 5 bps cost, by rebalance frequency (out of sample)"
+  keys={[{ label: 'Sharpe', color: 'var(--accent)' }]}
+  rows={[
+    { label: 'Monthly', note: '11× turnover a year', values: [0.94], highlight: true },
+    { label: 'Weekly', note: '25× turnover', values: [0.75] },
+    { label: 'Daily', note: '63× turnover', values: [0.70] },
+    { label: 'SPY', note: 'daily basis', values: [0.72] },
+  ]}
+/>
+
+What did work daily was a single portfolio-level switch: cut exposure when SPY trades below its 100-day exponential moving average. That lifted the Sharpe ratio to 0.98–1.03 at almost no extra turnover. Later iterations swapped SPY for market **breadth** (the share of all 245 assets in an uptrend) and reached an out-of-sample Sharpe of 1.10, with the 2022 bear market turned from SPY’s 0.02 into 0.81.
+
+## What I took away
+
+- **Write down every failure.** The iteration log is worth more than the final rule.
+- **Diversify before you optimise.** Breadth beat every clever signal.
+- **Respect costs.** A strategy that wins before costs and loses after them hasn’t won.

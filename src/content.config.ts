@@ -34,6 +34,8 @@ const work = defineCollection({
     tags: z.array(z.string()).default([]),
     // Card colour on the Work grid.
     color: z.string().default('#FF5B23'),
+    // career = day-job work; lab = personal projects and experiments
+    kind: z.enum(['career', 'lab']).default('career'),
     order: z.number().default(99),
     link: z.url().optional(),
     placeholder: z.boolean().default(false),

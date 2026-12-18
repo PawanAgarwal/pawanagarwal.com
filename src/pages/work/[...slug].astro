@@ -7,10 +7,11 @@ import '../../styles/prose.css';
 
 export async function getStaticPaths() {
   const work = await getWork();
-  return work.map((project, i) => ({
-    params: { slug: project.id },
-    props: { project, nextProject: work[(i + 1) % work.length] },
-  }));
+  return work.map((project) => {
+    const same = work.filter((p) => p.data.kind === project.data.kind);
+    const i = same.indexOf(project);
+    return { params: { slug: project.id }, props: { project, nextProject: same[(i + 1) % same.length] } };
+  });
 }
 
 const { project, nextProject } = Astro.props;

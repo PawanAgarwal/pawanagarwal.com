@@ -1,0 +1,101 @@
+---
+title: 60× faster on Anthropic’s performance take-home
+company: Side project
+summary: Taking a kernel on a simulated VLIW + SIMD machine from 147,734 cycles to 2,458 in ten commits, verified against the unmodified tests.
+year: '2026'
+role: Performance engineering
+tags: [Performance, SIMD, Compilers]
+color: '#C9F560'
+kind: lab
+order: 10
+stats:
+  - value: '60×'
+    label: faster than the starter kernel
+  - value: '2,458'
+    label: cycles, down from 147,734
+  - value: '10'
+    label: commits, each one measured
+---
+
+import LineChart from '../../components/charts/LineChart.astro';
+import BarChart from '../../components/charts/BarChart.astro';
+import data from '../../data/takehome.json';
+
+export const steps = data.steps;
+
+Anthropic published the [performance take-home](https://github.com/anthropics/original_performance_takehome) it used to hire performance engineers, with the starter code reset to the slowest possible version. The job: make one kernel run in as few clock cycles as possible on a simulated processor, **without touching the tests**.
+
+## The machine
+
+The simulator is a small VLIW + SIMD processor. Every cycle it can issue one bundle of instructions, as long as each engine stays within its slot limit:
+
+<BarChart
+  title="Slots available per cycle, by engine"
+  keys={[{ label: 'Slots per cycle', color: 'var(--ink)' }]}
+  format="num"
+  digits={0}
+  rows={[
+    { label: 'ALU', note: 'scalar arithmetic', values: [12] },
+    { label: 'Vector ALU', note: '8 lanes each', values: [6] },
+    { label: 'Load', values: [2] },
+    { label: 'Store', values: [2] },
+    { label: 'Flow', note: 'jumps, selects', values: [1] },
+  ]}
+/>
+
+The kernel walks 256 inputs through a binary tree for 16 rounds. At each node it hashes the value with the node’s value, then goes left or right depending on whether the result is even. The starter code does this one scalar operation per cycle, and leaves almost every slot empty.
+
+## Ten commits, measured
+
+Every number below comes from re-running the unchanged `tests/submission_tests.py` at that commit. The y-axis is logarithmic, because the first step is so large.
+
+<LineChart
+  title="Cycles per commit (log scale, lower is better)"
+  x={steps.map((s) => s.label)}
+  series={[{ label: 'Cycles', color: 'var(--accent)', values: steps.map((s) => s.cycles) }]}
+  log
+  format="cycles"
+  markers
+  markerLabels={steps.map((s) => s.cycles.toLocaleString('en-US'))}
+  height={380}
+  caption="Hover or tap the chart to see each step."
+/>
+
+<ol class="steps">
+  {steps.map((s, i) => (
+    <li>
+      <span class="mono">{String(i).padStart(2, '0')} · {s.cycles.toLocaleString('en-US')} cycles</span>
+      <strong>{s.label}</strong>
+      <span>{s.what}</span>
+    </li>
+  ))}
+</ol>
+
+The vectorisation step does most of the work, cutting cycles by 22×. Everything after that is about keeping the engines fed: overlapping loads with hashing, keeping more vectors in flight, and letting the scheduler pack instructions across the whole kernel instead of one round at a time. Step 3 actually got slower, by 130 cycles, but it set up the structure the later wins needed.
+
+## Where the remaining cycles go
+
+The final kernel is straight-line code: 2,458 instruction bundles, one per cycle. Counting the slots it uses gives a floor for each engine, the fewest cycles that engine alone would need:
+
+<BarChart
+  title="Minimum cycles each engine needs vs the actual 2,458"
+  keys={[{ label: 'Cycles', color: 'var(--accent)' }]}
+  format="num"
+  digits={0}
+  rows={[
+    { label: 'Actual kernel', values: [2458], highlight: true },
+    { label: 'Vector ALU', note: '8,706 ops ÷ 6 slots', values: [1451] },
+    { label: 'Load', note: '2,677 loads ÷ 2 ports', values: [1339] },
+    { label: 'ALU', note: '2,640 ops ÷ 12 slots', values: [220] },
+    { label: 'Flow', note: '202 ops ÷ 1 slot', values: [202] },
+  ]}
+  caption="Vector ALUs are busy 59% of the time and loads 55%. The rest is engines waiting on each other."
+/>
+
+The vector ALUs and the two load ports are the bottlenecks, and they are both about 55–60% busy. The next gains would come from overlapping them more tightly, and from cutting loads, for example by caching the top levels of the tree in scratch memory, since every input visits them.
+
+## What I took away
+
+- **Measure every step.** Two of the commit messages state the speedup wrong. Re-running the official tests is the only number that counts.
+- **Find the binding constraint.** After vectorising, the question is never “what’s slow?” but “which engine is full, and what is it waiting for?”
+- **Accept a step back.** The slower commit made the later pipelining possible.

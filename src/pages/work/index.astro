@@ -4,12 +4,14 @@ import WorkCard from '../../components/WorkCard.astro';
 import Marquee from '../../components/Marquee.astro';
 import { getWork } from '../../utils';
 
-const work = await getWork();
+const all = await getWork();
+const work = all.filter((p) => p.data.kind === 'career');
+const lab = all.filter((p) => p.data.kind === 'lab');
 ---
 
 <Base title="Work" description="Selected projects and case studies by Pawan Agarwal.">
   <section class="container page">
-    <p class="eyebrow" data-reveal>Selected work · {work.length} projects</p>
+    <p class="eyebrow" data-reveal>Selected work · {all.length} projects</p>
     <h1 class="title" data-reveal style="--i:1">
       Work<span class="amp serif">&amp;</span><br />experiments
     </h1>
@@ -19,11 +21,19 @@ const work = await getWork();
     </p>
   </section>
 
-  <Marquee items={['Case studies', 'Side projects', 'Open source', 'Talks']} />
+  <Marquee items={['Agentic AI', 'ML platforms', 'Search', 'Performance', 'Quant research']} />
 
   <section class="container grid-wrap">
+    <h2 class="sub" data-reveal>At work</h2>
     <div class="grid">
       {work.map((p, i) => <WorkCard project={p} index={i} size={i === 0 ? 'large' : 'small'} />)}
+    </div>
+  </section>
+
+  <section class="container grid-wrap" id="lab">
+    <h2 class="sub" data-reveal>From the lab <em class="serif">· side projects</em></h2>
+    <div class="grid lab">
+      {lab.map((p, i) => <WorkCard project={p} index={i} size="small" />)}
     </div>
   </section>
 </Base>
@@ -55,6 +65,22 @@ const work = await getWork();
   .grid-wrap {
     padding-top: clamp(3rem, 6vw, 5rem);
   }
+  .sub {
+    font-size: clamp(1.8rem, 1.2rem + 2vw, 3rem);
+    margin-bottom: 1.5rem;
+  }
+  .sub em {
+    font-weight: 400;
+    color: var(--muted);
+  }
+  .grid.lab {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  @media (max-width: 1100px) {
+    .grid.lab {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
   .grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -64,7 +90,8 @@ const work = await getWork();
     grid-column: 1 / -1;
   }
   @media (max-width: 860px) {
-    .grid {
+    .grid,
+    .grid.lab {
       grid-template-columns: 1fr;
     }
   }

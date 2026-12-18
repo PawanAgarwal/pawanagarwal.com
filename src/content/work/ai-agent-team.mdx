@@ -1,0 +1,91 @@
+---
+title: A software team made only of AI agents
+company: Side project
+summary: Seven AI agents, a PM agent that dispatches the work, and a cron schedule. Eleven pull requests in about 24 hours, and what broke along the way.
+year: '2026'
+role: Agent orchestration
+tags: [Agentic AI, Multi-agent, Dev tooling]
+color: '#FF9ECF'
+kind: lab
+order: 12
+link: https://docs.openclaw.ai
+stats:
+  - value: '7'
+    label: agents with their own roles
+  - value: '11'
+    label: pull requests in ~24 hours
+  - value: '~3,000'
+    label: lines added
+---
+
+import AgentOrg from '../../components/charts/AgentOrg.astro';
+import CadenceRings from '../../components/charts/CadenceRings.astro';
+import PRList from '../../components/charts/PRList.astro';
+import BarChart from '../../components/charts/BarChart.astro';
+
+At work I build agents for other people. This was the reverse: could a team made **entirely** of AI agents run like a real engineering team, with a backlog, a PM, code review and a retro, and ship real pull requests to a real codebase?
+
+I ran it on [OpenClaw](https://docs.openclaw.ai), an open-source, self-hosted agent gateway that runs agents on your own machine, connects them to chat apps, and runs them on a schedule. The target was the options-flow backend of one of my side projects, a market-data monorepo.
+
+## The team
+
+Each agent had its own workspace, persona and role file. All of it lived as version-controlled config, so changing how the team worked meant a commit.
+
+<AgentOrg />
+
+## The one rule that mattered
+
+The first version let every agent scan the backlog and pick its own work. They collided: two agents on the same ticket, half-finished branches, nobody owning the status. The fix was **PM-led orchestration**:
+
+- **Only the PM picks up work.** It dispatches each task to one worker with the ticket ID, priority, acceptance criteria, a time budget and a branch-naming rule.
+- **One owner per task.** A task in progress is locked to its owner. If the owner goes quiet, the PM reassigns it.
+- **The PM owns every state change:** Backlog → In Progress → In Review → Done or Blocked. Workers report done, blocked or needs-replan, with tests, commit hashes and evidence.
+- **Done means done.** A ticket closes only when the code, tests, QA and operational docs are all finished.
+
+The PM ran with a handful of operating rules: keep the ready queue at least twice the number of active agents; if an agent is idle for 3 minutes, give it the next task; if something is blocked for 10 minutes, create an unblock task; retry failures after 2, 5 and 15 minutes, then escalate.
+
+## The heartbeat
+
+Nothing ran continuously. A cron schedule woke each loop, from a 3-minute PM watchdog to a daily retro:
+
+<CadenceRings />
+
+Linear held the backlog, a queue file in the repo held the evidence, Slack carried a live feed per role, and git history was the permanent audit trail.
+
+## What it shipped
+
+<PRList
+  prs={[
+    { n: 1, title: 'GET /api/flow with cursor, sort and filter', state: 'closed' },
+    { n: 2, title: 'GET /api/flow cursor, sort and full filter', state: 'closed' },
+    { n: 3, title: 'Shadow-mode rollout + diff validation', state: 'merged', lines: 299, files: 8 },
+    { n: 4, title: 'API contract coverage for flow endpoints', state: 'merged', lines: 363, files: 3 },
+    { n: 5, title: 'Vitest config + isolated SQLite test harness', state: 'closed', lines: 556, files: 9 },
+    { n: 6, title: 'Activity filters: repeat flow, urgent, position builders', state: 'merged', lines: 145, files: 3 },
+    { n: 7, title: 'Migrate saved presets and alerts to query DSL v2', state: 'merged', lines: 266, files: 4 },
+    { n: 8, title: 'SSE stream updates with watermark reconciliation', state: 'merged', lines: 266, files: 2 },
+    { n: 9, title: 'Data-vendor entitlement + real-download smoke test', state: 'open', lines: 423, files: 6 },
+    { n: 10, title: 'Normalized query hash + event-id result cache', state: 'open', lines: 162, files: 4 },
+    { n: 11, title: 'Deterministic fixture packs for trades, quotes and OI', state: 'open', lines: 526, files: 8 },
+  ]}
+/>
+
+<BarChart
+  title="The work queue when the run ended"
+  keys={[{ label: 'Tickets', color: 'var(--accent)' }]}
+  format="num"
+  digits={0}
+  rows={[
+    { label: 'Done', note: '11 backend, 2 infra', values: [13], highlight: true },
+    { label: 'In progress', values: [5] },
+    { label: 'Ready', values: [9] },
+  ]}
+  caption="Done includes the scaffolding a real service needs: CI, error handling, typed config, structured logging, graceful shutdown, a readiness endpoint and a Dockerfile."
+/>
+
+## What I learned
+
+- **Coordination beats capability.** The agents could write the code. What failed first was coordination, and a single dispatcher with locks fixed it.
+- **Make evidence the unit of work.** “Done” meant tests, commits and a QA pass on file, not an agent saying so.
+- **Put the process in version control.** Lessons from the watchdog were written back into the team’s config, so the team improved by commit.
+- **Be honest about the gaps.** Backend work dominated, and three PRs were left open. This was a time-boxed experiment, and the schedules are now switched off.
