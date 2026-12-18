@@ -1,77 +1,76 @@
 ---
 import Base from '../../layouts/Base.astro';
-import PostRow from '../../components/PostRow.astro';
 import WritingCard from '../../components/WritingCard.astro';
-import { getFeatured, getPosts } from '../../utils';
+import { getPosts } from '../../utils';
 import { THEMES } from '../../consts';
 
-// Writing: the lead piece, then everything grouped under a few bigger themes,
-// each piece shown with a diagram of its idea.
+// Writing: every piece in date order, newest first, grouped by year so each
+// one reads in its time. Themes are filters, not the grouping.
 const posts = await getPosts();
-const [lead] = await getFeatured();
-const groups = THEMES.map((t) => ({
-  ...t,
-  items: posts
-    .filter((p) => p.data.theme === t.id && p.id !== lead?.id)
-    .sort((a, b) => (a.data.featured ?? 99) - (b.data.featured ?? 99) || b.data.pubDate.valueOf() - a.data.pubDate.valueOf()),
-})).filter((g) => g.items.length > 0);
-const other = posts.filter((p) => !p.data.theme);
+const years = [...new Set(posts.map((p) => p.data.pubDate.getUTCFullYear()))].sort((a, b) => b - a);
+const byYear = years.map((y) => ({ y, items: posts.filter((p) => p.data.pubDate.getUTCFullYear() === y) }));
+const themes = THEMES.map((t) => ({ ...t, n: posts.filter((p) => p.data.theme === t.id).length })).filter((t) => t.n > 0);
 ---
 
 <Base title="Writing" description="Articles and short essays by Pawan Agarwal on AI agents, AI platforms and security.">
   <section class="container page">
-    <p class="eyebrow" data-reveal>Writing · {posts.length} pieces</p>
+    <p class="eyebrow" data-reveal>Writing · {posts.length} pieces · {years[years.length - 1]}–{years[0]}</p>
     <h1 class="title" data-reveal style="--i:1">Writing</h1>
     <p class="intro" data-reveal style="--i:2">
-      Articles in Forbes and on company blogs, and short essays, most first posted on LinkedIn. Grouped by theme, each with
-      a picture of its main idea. Talks and interviews are in <a href="/talks/">Speaking</a>.
+      Articles in Forbes and on company blogs, and short essays, most first posted on LinkedIn. Newest first, each with
+      its date and a picture of its main idea. Talks and interviews are in <a href="/talks/">Speaking</a>.
     </p>
 
-    <nav class="jump" aria-label="Themes" data-reveal style="--i:3">
-      {groups.map((g) => <a href={`#${g.id}`} class="chip">{g.name} <span class="ct">{g.items.length}</span></a>)}
-    </nav>
+    <div class="filters" data-reveal style="--i:3" role="group" aria-label="Filter by theme">
+      <button type="button" class="chip active" data-theme="all">All <span class="ct">{posts.length}</span></button>
+      {
+        themes.map((t) => (
+          <button type="button" class="chip" data-theme={t.id}>
+            {t.name} <span class="ct">{t.n}</span>
+          </button>
+        ))
+      }
+    </div>
 
     {
-      lead && (
-        <div class="feat">
-          <p class="eyebrow" data-reveal>Featured</p>
-          <WritingCard post={lead} wide />
-        </div>
-      )
-    }
-
-    {
-      groups.map((g) => (
-        <section class="theme" id={g.id}>
-          <div class="th">
-            <h2 data-reveal>{g.name}</h2>
-            <p data-reveal style="--i:1">{g.line}</p>
-          </div>
+      byYear.map(({ y, items }) => (
+        <section class="year" data-year>
+          <h2 class="yh" data-reveal>{y}</h2>
           <div class="grid">
-            {g.items.map((p, i) => (
-              <WritingCard post={p} index={i % 3} />
+            {items.map((p, i) => (
+              <div class="item" data-item-theme={p.data.theme ?? ''}>
+                <WritingCard post={p} index={i % 3} />
+              </div>
             ))}
           </div>
         </section>
       ))
     }
-
-    {
-      other.length > 0 && (
-        <section class="theme">
-          <div class="th">
-            <h2 data-reveal>Notes</h2>
-          </div>
-          <div class="posts">
-            {other.map((p, i) => (
-              <PostRow post={p} index={i} />
-            ))}
-          </div>
-        </section>
-      )
-    }
   </section>
 </Base>
+
+<script>
+  function initThemeFilter() {
+    const chips = [...document.querySelectorAll<HTMLButtonElement>('[data-theme]')];
+    if (!chips.length) return;
+    chips.forEach((chip) =>
+      chip.addEventListener('click', () => {
+        const want = chip.dataset.theme!;
+        chips.forEach((c) => c.classList.toggle('active', c === chip));
+        document.querySelectorAll<HTMLElement>('[data-year]').forEach((year) => {
+          let shown = 0;
+          year.querySelectorAll<HTMLElement>('.item').forEach((item) => {
+            const ok = want === 'all' || item.dataset.itemTheme === want;
+            item.hidden = !ok;
+            if (ok) shown++;
+          });
+          year.hidden = shown === 0;
+        });
+      }),
+    );
+  }
+  document.addEventListener('astro:page-load', initThemeFilter);
+</script>
 
 <style>
   .intro a {
@@ -93,7 +92,7 @@ const other = posts.filter((p) => !p.data.theme);
     line-height: 1.5;
     color: var(--ink-2);
   }
-  .jump {
+  .filters {
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
@@ -105,57 +104,66 @@ const other = posts.filter((p) => !p.data.theme);
     padding: 0.45rem 0.95rem;
     border: 1px solid var(--line);
     border-radius: 999px;
+    background: transparent;
+    font: inherit;
     font-size: 0.92rem;
     color: var(--ink);
-    transition: border-color 0.25s;
+    cursor: pointer;
+    transition: border-color 0.25s, background-color 0.25s;
   }
   .chip:hover {
     border-color: color-mix(in srgb, var(--ink) 35%, transparent);
+  }
+  .chip.active {
+    background: var(--bg-2);
+    border-color: color-mix(in srgb, var(--ink) 45%, transparent);
   }
   .ct {
     font-size: 0.78rem;
     color: var(--muted);
   }
-  .feat {
+  .year {
     display: grid;
-    gap: 1rem;
-    margin: clamp(2.5rem, 5vw, 4rem) 0 0;
+    grid-template-columns: 7rem minmax(0, 1fr);
+    gap: clamp(1rem, 3vw, 2.5rem);
+    padding-top: clamp(2.5rem, 5vw, 4rem);
   }
-  .theme {
-    padding-top: clamp(3.5rem, 7vw, 5.5rem);
-    scroll-margin-top: 5rem;
+  .year[hidden] {
+    display: none;
   }
-  .th {
-    display: grid;
-    gap: 0.5rem;
-    margin-bottom: 1.4rem;
-    padding-top: 1.2rem;
-    border-top: 1px solid var(--line);
-  }
-  .th h2 {
-    font-size: clamp(1.6rem, 1.1rem + 1.6vw, 2.4rem);
+  .yh {
+    position: sticky;
+    top: 6rem;
+    align-self: start;
+    padding-top: 1rem;
+    border-top: 2px solid var(--ink);
+    font-size: clamp(1.8rem, 1.2rem + 1.6vw, 2.6rem);
     letter-spacing: -0.03em;
-    line-height: 1.05;
-  }
-  .th p {
-    max-width: 60ch;
-    margin: 0;
-    color: var(--ink-2);
+    line-height: 1;
   }
   .grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: clamp(0.9rem, 1.6vw, 1.2rem);
+    align-items: start;
   }
-  .posts {
-    border-bottom: 1px solid var(--line);
+  .item {
+    display: grid;
   }
-  @media (max-width: 960px) {
+  @media (max-width: 1100px) {
     .grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
-  @media (max-width: 600px) {
+  @media (max-width: 760px) {
+    .year {
+      grid-template-columns: 1fr;
+    }
+    .yh {
+      position: static;
+    }
+  }
+  @media (max-width: 560px) {
     .grid {
       grid-template-columns: 1fr;
     }

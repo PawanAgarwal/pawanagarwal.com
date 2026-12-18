@@ -2,7 +2,7 @@
 // One piece of writing with its cover diagram. `wide` lays cover and text side by side.
 import type { CollectionEntry } from 'astro:content';
 import ArticleCover from './ArticleCover.astro';
-import { formatDate } from '../utils';
+import { postDate } from '../utils';
 
 interface Props {
   post: CollectionEntry<'blog'>;
@@ -30,8 +30,9 @@ const kind = external ? `Published in ${source}` : originally ? `Essay · first 
   )}
   <span class="txt">
     <span class="kind mono">
+      <time class="when" datetime={pubDate.toISOString().slice(0, 10)}>{postDate(post.data)}</time>
       <span class:list={['dot', { ext: external }]} aria-hidden="true"></span>
-      {kind} · {formatDate(pubDate, 'short')}
+      {kind}
     </span>
     <span class="title">{title}</span>
     {!compact && <span class="desc">{wide && pull ? `“${pull}”` : description}</span>}
@@ -76,6 +77,10 @@ const kind = external ? `Published in ${source}` : originally ? `Essay · first 
     height: 0.45rem;
     border-radius: 50%;
     background: color-mix(in srgb, var(--ink) 30%, transparent);
+  }
+  .when {
+    font-weight: 700;
+    color: var(--ink);
   }
   .dot.ext {
     background: var(--accent);

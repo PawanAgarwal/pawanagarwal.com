@@ -9,6 +9,16 @@ export function formatDate(date: Date, style: 'short' | 'long' = 'long') {
   }).format(date);
 }
 
+/** Month and year: used for essays first posted on LinkedIn, whose exact day isn't known. */
+export function formatMonth(date: Date) {
+  return new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'short', timeZone: 'UTC' }).format(date);
+}
+
+/** The date to show for a piece of writing. */
+export function postDate(data: { pubDate: Date; originally?: string }, style: 'short' | 'long' = 'short') {
+  return data.originally ? formatMonth(data.pubDate) : formatDate(data.pubDate, style);
+}
+
 export function readingTime(text: string) {
   // Strip code fences, imports and JSX tags so they don't inflate the count.
   const words = text

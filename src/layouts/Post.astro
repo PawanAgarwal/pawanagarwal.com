@@ -4,7 +4,7 @@ import type { MarkdownHeading } from 'astro';
 import Base from './Base.astro';
 import Placeholder from '../components/Placeholder.astro';
 import ArticleCover from '../components/ArticleCover.astro';
-import { formatDate, readingTime } from '../utils';
+import { formatDate, postDate, readingTime } from '../utils';
 import '../styles/prose.css';
 
 interface Props {
@@ -24,7 +24,7 @@ const toc = headings.filter((h) => h.depth === 2);
     <header class="head">
       <a href="/blog/" class="back link-arrow"><span aria-hidden="true">←</span> All writing</a>
       <div class="meta mono" data-reveal>
-        <span>{formatDate(pubDate)}</span>
+        <time datetime={pubDate.toISOString().slice(0, 10)}>{postDate(post.data, 'long')}</time>
         {updatedDate && <span>· Updated {formatDate(updatedDate)}</span>}
         <span>· {readingTime(post.body ?? '')}</span>
         {originally && <span>· First posted on {originally}</span>}
