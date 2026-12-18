@@ -26,7 +26,26 @@ export async function getPosts() {
   return posts.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 }
 
+export async function getFeatured() {
+  const posts = await getPosts();
+  return posts
+    .filter((p) => p.data.featured !== undefined)
+    .sort((a, b) => a.data.featured! - b.data.featured!);
+}
+
 export async function getWork() {
   const work = await getCollection('work');
   return work.sort((a, b) => a.data.order - b.data.order);
+}
+
+export const LIFE_KINDS = {
+  travel: { label: 'Travel', glyph: '✈', color: '#8FB8FF' },
+  robotics: { label: 'Robotics', glyph: '⚙', color: '#C9F560' },
+  making: { label: 'Making things', glyph: '✂', color: '#FFD23F' },
+  fun: { label: 'Fun', glyph: '✺', color: '#FF9ECF' },
+} as const;
+
+export async function getLife() {
+  const items = await getCollection('life', ({ data }) => import.meta.env.DEV || !data.draft);
+  return items.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 }

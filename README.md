@@ -8,9 +8,11 @@ Personal site of Pawan Agarwal: a blog ("the garden") plus a showcase of work. B
 
 | Page | File | What it does |
 | --- | --- | --- |
-| Home | `src/pages/index.astro` | Interactive hero (name reacts to the cursor, dot field), marquee, featured work, "Now" block, latest posts |
-| Work | `src/pages/work/` | Project grid and one page per case study |
-| Writing | `src/pages/blog/` | Post list with stage/tag filters, and the post layout (reading progress, table of contents) |
+| Home | `src/pages/index.astro` | Professional first: hero with a "New in Forbes" pill, numbers, "As seen in", work, featured writing, lab, Now, latest notes, and a small "Off the clock" strip last |
+| Work | `src/pages/work/` | Career projects (`kind: career`) plus Talks & press (`src/data/appearances.ts`) |
+| Lab | `src/pages/lab/` | Side projects and GitHub work (`kind: lab`), each with charts |
+| Writing | `src/pages/blog/` | Featured pieces up top, then every post with stage/tag filters |
+| Life | `src/pages/life/` | "Off the clock": travel, robotics and fun, from `src/content/life/`. Never mixed into Writing or Work |
 | About | `src/pages/about.astro` | Bio, principles, timeline, contact |
 | RSS / sitemap | `src/pages/rss.xml.ts`, `astro.config.mjs` | `/rss.xml` and `/sitemap-index.xml` |
 
@@ -60,6 +62,14 @@ import Callout from '../../components/interactive/Callout.astro';
 <EasingPlayground />
 ```
 
+### Featuring a piece
+
+Add `featured: 1` (lower = more prominent) to a post's front matter. Number 1 becomes the big card on Home, Writing and Work, and the "New in …" pill in the hero. Optional: `pull:` (a short line from the piece) and `points: [..]` (chips on the big card). For pieces published elsewhere, set `external:` and `source:`; for posts copied from LinkedIn, set `originally: LinkedIn`.
+
+## Adding something personal
+
+Add a file to `src/content/life/` with `title`, `description`, `date`, `kind` (travel, robotics, making or fun) and optional `place`. It shows up only under Life and in the small strip at the bottom of Home.
+
 ## Adding a project
 
 Add a file to `src/content/work/` with this front matter, then write the case study below it:
@@ -73,6 +83,7 @@ role: Founder · Engineer
 tags: [Product, AI]
 color: '#FF5B23'   # card colour
 order: 1           # lower comes first
+kind: career       # career → Work, lab → Lab
 link: https://example.com   # optional
 ---
 ```

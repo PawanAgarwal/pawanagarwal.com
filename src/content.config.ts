@@ -20,6 +20,12 @@ const blog = defineCollection({
     source: z.string().optional(),
     // Republished here from somewhere else (e.g. LinkedIn): shown as a note on the post.
     originally: z.string().optional(),
+    // Standout pieces shown up top on Home, Writing and Work. Lower number = more prominent.
+    featured: z.number().optional(),
+    // A short line from the piece, shown on its featured card.
+    pull: z.string().optional(),
+    // Key ideas shown as chips on the lead featured card.
+    points: z.array(z.string()).optional(),
   }),
 });
 
@@ -44,4 +50,20 @@ const work = defineCollection({
   }),
 });
 
-export const collections = { blog, work };
+// Personal life: travel, robotics, fun. Kept apart from Writing and Work on purpose.
+const life = defineCollection({
+  loader: glob({ base: './src/content/life', pattern: '**/*.{md,mdx}' }),
+  schema: z.object({
+    title: z.string(),
+    description: z.string(),
+    date: z.coerce.date(),
+    kind: z.enum(['travel', 'robotics', 'making', 'fun']),
+    place: z.string().optional(),
+    // Card colour on the Off the clock page.
+    color: z.string().optional(),
+    draft: z.boolean().default(false),
+    placeholder: z.boolean().default(false),
+  }),
+});
+
+export const collections = { blog, work, life };

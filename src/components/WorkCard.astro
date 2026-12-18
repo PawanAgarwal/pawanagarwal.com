@@ -13,7 +13,7 @@ const num = String(index + 1).padStart(2, '0');
 ---
 
 <a
-  href={`/work/${project.id}/`}
+  href={`/${project.data.kind === 'lab' ? 'lab' : 'work'}/${project.id}/`}
   class:list={['card', size]}
   style={`--c:${color}; --i:${index}`}
   data-reveal

@@ -7,12 +7,19 @@ import WorkCard from '../components/WorkCard.astro';
 import PostRow from '../components/PostRow.astro';
 import Placeholder from '../components/Placeholder.astro';
 import SpinBadge from '../components/SpinBadge.astro';
-import { getPosts, getWork } from '../utils';
+import AsSeenIn from '../components/AsSeenIn.astro';
+import FeaturedWriting from '../components/FeaturedWriting.astro';
+import LifeCard from '../components/LifeCard.astro';
+import { getFeatured, getLife, getPosts, getWork } from '../utils';
 
 const allWork = await getWork();
 const work = allWork.filter((p) => p.data.kind === 'career').slice(0, 3);
 const lab = allWork.filter((p) => p.data.kind === 'lab');
-const posts = (await getPosts()).slice(0, 4);
+const featured = await getFeatured();
+const life = (await getLife()).slice(0, 3);
+const headline = featured[0];
+// The garden list skips what is already featured above it.
+const posts = (await getPosts()).filter((p) => p.data.featured === undefined).slice(0, 4);
 ---
 
 <Base>
@@ -20,6 +27,20 @@ const posts = (await getPosts()).slice(0, 4);
   <section class="hero">
     <DotField />
     <div class="container hero-inner">
+      {
+        headline && (
+          <a
+            href={headline.data.external ?? `/blog/${headline.id}/`}
+            class="news"
+            data-reveal
+            {...(headline.data.external ? { target: '_blank', rel: 'noopener' } : {})}
+          >
+            <span class="news-tag mono">New in {headline.data.source ?? 'writing'}</span>
+            <span class="news-title">{headline.data.title}</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+        )
+      }
       <p class="eyebrow intro" data-reveal>VP of AI at HackerOne · Bellevue, WA</p>
       <div class="name-row">
         <HeroName lines={['Pawan', 'Agarwal']} />
@@ -67,6 +88,8 @@ const posts = (await getPosts()).slice(0, 4);
     }
   </section>
 
+  <AsSeenIn />
+
   <!-- WORK -->
   <section id="work" class="container block">
     <div class="block-head">
@@ -83,6 +106,20 @@ const posts = (await getPosts()).slice(0, 4);
     </div>
   </section>
 
+  <!-- FEATURED WRITING -->
+  <section class="container block" id="writing">
+    <div class="block-head">
+      <div>
+        <p class="eyebrow" data-reveal>Featured writing</p>
+        <h2 class="section-title" data-reveal style="--i:1">
+          Ideas, <em class="serif">in print</em>
+        </h2>
+      </div>
+      <a href="/blog/" class="link-arrow" data-reveal style="--i:2">All writing <span aria-hidden="true">→</span></a>
+    </div>
+    <FeaturedWriting />
+  </section>
+
   <!-- LAB -->
   <section class="container block">
     <div class="block-head">
@@ -92,7 +129,7 @@ const posts = (await getPosts()).slice(0, 4);
           Side <em class="serif">projects</em>
         </h2>
       </div>
-      <a href="/work/#lab" class="link-arrow" data-reveal style="--i:2">See them all <span aria-hidden="true">→</span></a>
+      <a href="/lab/" class="link-arrow" data-reveal style="--i:2">Visit the lab <span aria-hidden="true">→</span></a>
     </div>
     <div class="lab-grid">
       {lab.map((p, i) => <WorkCard project={p} index={i} />)}
@@ -134,7 +171,7 @@ const posts = (await getPosts()).slice(0, 4);
       <div>
         <p class="eyebrow" data-reveal>From the garden</p>
         <h2 class="section-title" data-reveal style="--i:1">
-          Notes &amp; <em class="serif">essays</em>
+          More notes &amp; <em class="serif">essays</em>
         </h2>
       </div>
       <a href="/blog/" class="link-arrow" data-reveal style="--i:2">Everything I’ve written <span aria-hidden="true">→</span></a>
@@ -147,6 +184,28 @@ const posts = (await getPosts()).slice(0, 4);
       {posts.map((post, i) => <PostRow post={post} index={i} />)}
     </div>
   </section>
+
+  <!-- OFF THE CLOCK: small and last, so personal never crowds the professional -->
+  {
+    life.length > 0 && (
+      <section class="container block offclock">
+        <div class="off-head" data-reveal>
+          <p class="eyebrow">Off the clock</p>
+          <p class="off-text">
+            Away from work: travel, judging robotics competitions, and other fun.{' '}
+            <a href="/life/" class="link-arrow">
+              See it all <span aria-hidden="true">→</span>
+            </a>
+          </p>
+        </div>
+        <div class="off-row">
+          {life.map((item, i) => (
+            <LifeCard item={item} index={i} compact />
+          ))}
+        </div>
+      </section>
+    )
+  }
 </Base>
 
 <script>
@@ -181,6 +240,70 @@ const posts = (await getPosts()).slice(0, 4);
 </script>
 
 <style>
+  .offclock {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: clamp(2rem, 5vw, 4rem);
+    align-items: center;
+  }
+  .off-text {
+    margin: 0.8rem 0 0;
+    font-size: 1.15rem;
+    color: var(--ink-2);
+  }
+  .off-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+  @media (max-width: 900px) {
+    .offclock {
+      grid-template-columns: 1fr;
+    }
+    .off-row {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .news {
+    justify-self: start;
+    width: fit-content;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    max-width: 100%;
+    margin-bottom: 1.4rem;
+    padding: 0.35rem 1rem 0.35rem 0.35rem;
+    border: 1px solid var(--line);
+    border-radius: 99px;
+    background: color-mix(in srgb, var(--card) 85%, transparent);
+    backdrop-filter: blur(6px);
+    color: var(--ink);
+    text-decoration: none;
+    font-size: 0.95rem;
+    transition: border-color 0.3s, transform 0.4s var(--ease-out);
+  }
+  .news:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+  }
+  .news-tag {
+    flex: none;
+    padding: 0.35rem 0.7rem;
+    border-radius: 99px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .news-title {
+    overflow: hidden;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
   .hero {
     position: relative;
     min-height: 100svh;

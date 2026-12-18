@@ -1,0 +1,114 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { LIFE_KINDS, formatDate } from '../utils';
+import Placeholder from './Placeholder.astro';
+
+interface Props {
+  item: CollectionEntry<'life'>;
+  index?: number;
+  compact?: boolean;
+}
+const { item, index = 0, compact = false } = Astro.props;
+const k = LIFE_KINDS[item.data.kind];
+const color = item.data.color ?? k.color;
+// A gentle, deterministic tilt so the cards feel pinned to a board.
+const tilt = [-2.2, 1.6, -1.1, 2.4, -1.8, 1.2][index % 6];
+---
+
+<a
+  href={`/life/${item.id}/`}
+  class:list={['card', { compact }]}
+  style={`--c:${color}; --tilt:${tilt}deg; --i:${index}`}
+  data-reveal
+  data-cursor="Open"
+>
+  <span class="photo" aria-hidden="true">
+    <span class="glyph">{k.glyph}</span>
+    {item.data.place && <span class="stamp mono">{item.data.place}</span>}
+  </span>
+  <span class="caption">
+    <span class="kind mono">{k.label} · {formatDate(item.data.date, 'short')}</span>
+    <span class="t serif">{item.data.title}</span>
+    {!compact && <span class="d">{item.data.description}</span>}
+    {item.data.placeholder && <Placeholder tag />}
+  </span>
+</a>
+
+<style>
+  .card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    padding: 0.8rem 0.8rem 1.2rem;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    color: inherit;
+    text-decoration: none;
+    box-shadow: 0 18px 40px -24px rgb(0 0 0 / 0.35);
+    rotate: var(--tilt);
+    transition: rotate 0.6s var(--ease-spring), translate 0.6s var(--ease-spring), box-shadow 0.4s;
+  }
+  .card:hover {
+    rotate: 0deg;
+    translate: 0 -6px;
+    box-shadow: 0 28px 50px -24px rgb(0 0 0 / 0.45);
+  }
+  .photo {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 4 / 3;
+    border-radius: 3px;
+    background:
+      radial-gradient(circle at 70% 30%, rgb(255 255 255 / 0.45), transparent 45%),
+      var(--c);
+    overflow: hidden;
+  }
+  .glyph {
+    font-size: clamp(3rem, 6vw, 4.5rem);
+    color: #141414;
+    opacity: 0.85;
+    transition: transform 0.8s var(--ease-spring);
+  }
+  .card:hover .glyph {
+    transform: scale(1.12) rotate(-8deg);
+  }
+  .stamp {
+    position: absolute;
+    left: 0.7rem;
+    bottom: 0.7rem;
+    padding: 0.3rem 0.55rem;
+    border-radius: 99px;
+    background: rgb(255 255 255 / 0.75);
+    color: #141414;
+    font-size: 0.68rem;
+  }
+  .caption {
+    display: grid;
+    gap: 0.35rem;
+    padding: 0 0.3rem;
+  }
+  .kind {
+    font-size: 0.7rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .t {
+    font-size: 1.7rem;
+    line-height: 1.05;
+  }
+  .compact .t {
+    font-size: 1.35rem;
+  }
+  .d {
+    color: var(--ink-2);
+    font-size: 0.95rem;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .card {
+      rotate: 0deg;
+    }
+  }
+</style>

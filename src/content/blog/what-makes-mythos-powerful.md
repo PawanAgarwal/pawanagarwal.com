@@ -5,6 +5,8 @@ pubDate: 2026-04-20
 tags: [agents, security]
 stage: budding
 originally: LinkedIn
+featured: 3
+pull: Automate the first. Pilot the second. Staff the third.
 ---
 
 We finally have our first real independent signal on Mythos's capabilities, from a UK Government cybersecurity study.

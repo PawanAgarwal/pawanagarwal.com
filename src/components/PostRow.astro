@@ -9,7 +9,7 @@ interface Props {
   index?: number;
 }
 const { post, index = 0 } = Astro.props;
-const { title, description, pubDate, stage, tags, placeholder, external, source } = post.data;
+const { title, description, pubDate, stage, tags, placeholder, external, source, featured } = post.data;
 const s = STAGES[stage];
 const href = external ?? `/blog/${post.id}/`;
 ---
@@ -37,6 +37,7 @@ const href = external ?? `/blog/${post.id}/`;
         </span>
       )
     }
+    {featured !== undefined && <span class="pill star">★ Featured</span>}
     {tags[0] && <span class="pill">#{tags[0]}</span>}
     {!external && <span class="mono read">{readingTime(post.body ?? '')}</span>}
     {placeholder && <Placeholder tag />}
@@ -107,6 +108,11 @@ const href = external ?? `/blog/${post.id}/`;
     align-items: center;
     gap: 0.4rem;
     max-width: 22rem;
+  }
+  .star {
+    background: var(--lime);
+    border-color: transparent;
+    color: #141414;
   }
   .ext {
     background: var(--accent);

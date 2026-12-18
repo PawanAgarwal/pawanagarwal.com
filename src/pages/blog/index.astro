@@ -3,6 +3,7 @@ import Base from '../../layouts/Base.astro';
 import PostRow from '../../components/PostRow.astro';
 import { STAGES } from '../../consts';
 import { getPosts } from '../../utils';
+import FeaturedWriting from '../../components/FeaturedWriting.astro';
 
 const posts = await getPosts();
 const tags = [...new Set(posts.flatMap((p) => p.data.tags))].sort();
@@ -15,6 +16,13 @@ const tags = [...new Set(posts.flatMap((p) => p.data.tags))].sort();
     <p class="intro" data-reveal style="--i:2">
       Notes that grow over time. Some are rough sketches, some are finished essays. The badge on each one tells you which.
     </p>
+
+    <div class="feat">
+      <p class="eyebrow" data-reveal>Featured</p>
+      <FeaturedWriting />
+    </div>
+
+    <h2 class="all-h" data-reveal>Everything <em class="serif">in the garden</em></h2>
 
     <div class="filters" data-reveal style="--i:3" role="group" aria-label="Filter posts">
       <button type="button" class="chip active" data-filter="all">All</button>
@@ -86,6 +94,18 @@ const tags = [...new Set(posts.flatMap((p) => p.data.tags))].sort();
 </script>
 
 <style>
+  .feat {
+    display: grid;
+    gap: 1.2rem;
+    margin: clamp(3rem, 6vw, 5rem) 0 clamp(4rem, 8vw, 6rem);
+  }
+  .all-h {
+    margin: 0 0 1.5rem;
+    font-size: clamp(2rem, 1.2rem + 3vw, 3.6rem);
+    letter-spacing: -0.04em;
+    line-height: 1;
+  }
+
   .page {
     padding-top: clamp(8rem, 16vw, 12rem);
   }
