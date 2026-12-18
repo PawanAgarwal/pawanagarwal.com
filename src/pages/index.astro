@@ -1,0 +1,315 @@
+---
+import Base from '../layouts/Base.astro';
+import DotField from '../components/DotField.astro';
+import HeroName from '../components/HeroName.astro';
+import Marquee from '../components/Marquee.astro';
+import WorkCard from '../components/WorkCard.astro';
+import PostRow from '../components/PostRow.astro';
+import Placeholder from '../components/Placeholder.astro';
+import SpinBadge from '../components/SpinBadge.astro';
+import { getPosts, getWork } from '../utils';
+
+const work = (await getWork()).slice(0, 3);
+const posts = (await getPosts()).slice(0, 4);
+---
+
+<Base>
+  <!-- HERO -->
+  <section class="hero">
+    <DotField />
+    <div class="container hero-inner">
+      <p class="eyebrow intro" data-reveal>Personal site · Est. 2026</p>
+      <div class="name-row">
+        <HeroName lines={['Pawan', 'Agarwal']} />
+        <div class="badge-wrap" data-reveal style="--i:4">
+          <SpinBadge text="Builder · Writer · Tinkerer · Say hi · " center="✺" />
+        </div>
+      </div>
+      <div class="hero-foot">
+        <p class="tagline" data-reveal style="--i:6">
+          <Placeholder>I build products and write about the craft</Placeholder>
+          <em class="serif"> (and the detours along the way).</em>
+        </p>
+        <div class="hero-cta" data-reveal style="--i:8">
+          <a href="/work/" class="btn" data-magnetic>See the work <span aria-hidden="true">↘</span></a>
+          <a href="/blog/" class="link-arrow">Read the notes <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+      <a href="#work" class="scroll-hint" aria-label="Scroll to selected work">
+        <span class="mono">Scroll</span>
+        <span class="scroll-line" aria-hidden="true"></span>
+      </a>
+    </div>
+  </section>
+
+  <Marquee items={['Building', 'Writing', 'Shipping', 'Tinkering', 'Learning in public']} tone="accent" />
+
+  <!-- WORK -->
+  <section id="work" class="container block">
+    <div class="block-head">
+      <div>
+        <p class="eyebrow" data-reveal>Selected work</p>
+        <h2 class="section-title" data-reveal style="--i:1">
+          Things I’ve <em class="serif">made</em>
+        </h2>
+      </div>
+      <a href="/work/" class="link-arrow" data-reveal style="--i:2">All projects <span aria-hidden="true">→</span></a>
+    </div>
+    <div class="work-grid">
+      {work.map((p, i) => <WorkCard project={p} index={i} size={i === 0 ? 'large' : 'small'} />)}
+    </div>
+  </section>
+
+  <!-- NOW -->
+  <section class="container block now">
+    <div class="now-card" data-reveal>
+      <div class="now-left">
+        <p class="eyebrow">Now</p>
+        <h2>What I’m up to <em class="serif">these days</em></h2>
+        <p class="mono updated">Updated Dec 2026</p>
+      </div>
+      <ul class="now-list">
+        <li data-reveal style="--i:1">
+          <span class="k mono">Building</span>
+          <span><Placeholder>The thing you’re working on right now, in one line.</Placeholder></span>
+        </li>
+        <li data-reveal style="--i:2">
+          <span class="k mono">Reading</span>
+          <span><Placeholder>A book or paper that’s on your desk.</Placeholder></span>
+        </li>
+        <li data-reveal style="--i:3">
+          <span class="k mono">Learning</span>
+          <span><Placeholder>A skill or topic you’re digging into.</Placeholder></span>
+        </li>
+        <li data-reveal style="--i:4">
+          <span class="k mono">Open to</span>
+          <span><Placeholder>Advising, collaborations, speaking… or nothing.</Placeholder></span>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- WRITING -->
+  <section class="container block">
+    <div class="block-head">
+      <div>
+        <p class="eyebrow" data-reveal>From the garden</p>
+        <h2 class="section-title" data-reveal style="--i:1">
+          Notes &amp; <em class="serif">essays</em>
+        </h2>
+      </div>
+      <a href="/blog/" class="link-arrow" data-reveal style="--i:2">Everything I’ve written <span aria-hidden="true">→</span></a>
+    </div>
+    <p class="garden-note" data-reveal>
+      Posts grow in public. Each one is marked as a <span class="pill">🌱 Seedling</span>,
+      <span class="pill">🌿 Budding</span> or <span class="pill">🌳 Evergreen</span> so you know how finished it is.
+    </p>
+    <div class="posts">
+      {posts.map((post, i) => <PostRow post={post} index={i} />)}
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero {
+    position: relative;
+    min-height: 100svh;
+    display: flex;
+    align-items: stretch;
+    overflow: hidden;
+  }
+  .hero-inner {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: clamp(1.2rem, 3vw, 2.4rem);
+    padding-top: 8rem;
+    padding-bottom: clamp(3rem, 8vh, 6rem);
+    pointer-events: none;
+  }
+  .hero-inner :global(a),
+  .hero-inner :global(button) {
+    pointer-events: auto;
+  }
+  .name-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+  }
+  .badge-wrap {
+    flex: none;
+    margin-right: clamp(0rem, 4vw, 4rem);
+    transform: translateY(-20%);
+  }
+  .hero-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 2rem;
+  }
+  .tagline {
+    margin: 0;
+    max-width: 30ch;
+    font-size: clamp(1.3rem, 1rem + 1.2vw, 2rem);
+    line-height: 1.2;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+  .tagline em {
+    color: var(--muted);
+  }
+  .hero-cta {
+    display: flex;
+    align-items: center;
+    gap: 1.6rem;
+  }
+  .scroll-hint {
+    position: absolute;
+    right: var(--gutter);
+    top: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.8rem;
+    writing-mode: vertical-rl;
+    color: var(--muted);
+  }
+  .scroll-line {
+    width: 1px;
+    height: 5rem;
+    background: linear-gradient(var(--ink) 50%, var(--line) 50%) 0 0 / 100% 200%;
+    animation: scroll-line 2s var(--ease-out) infinite;
+  }
+  @keyframes scroll-line {
+    from {
+      background-position: 0 100%;
+    }
+    to {
+      background-position: 0 -100%;
+    }
+  }
+
+  .block {
+    padding-top: clamp(5rem, 12vw, 10rem);
+  }
+  .block-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.5rem;
+    margin-bottom: clamp(2rem, 5vw, 4rem);
+  }
+  .block-head h2 {
+    margin-top: 1rem;
+  }
+  .section-title em {
+    font-weight: 400;
+    letter-spacing: -0.03em;
+  }
+
+  .work-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(1rem, 2.5vw, 2rem);
+  }
+  .work-grid > :global(.large) {
+    grid-column: 1 / -1;
+  }
+
+  .now-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+    gap: clamp(2rem, 5vw, 5rem);
+    padding: clamp(1.8rem, 5vw, 4rem);
+    border-radius: calc(var(--radius) + 10px);
+    background: var(--blue);
+    color: #f3f0e8;
+  }
+  .now-card :global(.eyebrow) {
+    color: rgb(243 240 232 / 0.7);
+  }
+  .now-card :global(.eyebrow)::before {
+    background: var(--lime);
+  }
+  .now-card h2 {
+    margin-top: 1rem;
+    font-size: clamp(2.2rem, 1.4rem + 3.2vw, 4.4rem);
+  }
+  .now-card h2 em {
+    font-weight: 400;
+  }
+  .updated {
+    margin-top: 1.5rem;
+    color: rgb(243 240 232 / 0.6);
+  }
+  .now-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    align-content: center;
+  }
+  .now-list li {
+    display: grid;
+    grid-template-columns: 7.5rem 1fr;
+    gap: 1rem;
+    padding: 1.1rem 0;
+    border-top: 1px solid rgb(243 240 232 / 0.2);
+    font-size: clamp(1.05rem, 1rem + 0.4vw, 1.3rem);
+  }
+  .now-list .k {
+    color: var(--lime);
+    padding-top: 0.25rem;
+  }
+  .now-card :global(.ph) {
+    background-image: linear-gradient(transparent 62%, rgb(201 245 96 / 0.35) 62%);
+  }
+
+  .garden-note {
+    max-width: 62ch;
+    margin: -1.5rem 0 2rem;
+    color: var(--muted);
+    line-height: 2;
+  }
+  .posts {
+    border-bottom: 1px solid var(--line);
+  }
+
+  @media (max-width: 860px) {
+    .work-grid {
+      grid-template-columns: 1fr;
+    }
+    .now-card {
+      grid-template-columns: 1fr;
+    }
+    .scroll-hint {
+      display: none;
+    }
+    .hero {
+      min-height: 88svh;
+    }
+  }
+  @media (max-width: 640px) {
+    .name-row {
+      position: relative;
+    }
+    .badge-wrap {
+      position: absolute;
+      right: -0.5rem;
+      top: -7.5rem;
+      transform: scale(0.75);
+      margin: 0;
+    }
+  }
+  @media (max-width: 520px) {
+    .now-list li {
+      grid-template-columns: 1fr;
+      gap: 0.3rem;
+    }
+  }
+</style>

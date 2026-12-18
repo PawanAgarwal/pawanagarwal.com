@@ -1,0 +1,115 @@
+/* Long-form reading styles for posts and case studies. */
+.prose {
+  font-size: clamp(1.05rem, 1rem + 0.3vw, 1.2rem);
+  line-height: 1.75;
+  color: var(--ink-2);
+}
+.prose > * + * {
+  margin-top: 1.25em;
+}
+.prose p,
+.prose ul,
+.prose ol {
+  margin-block: 0;
+}
+.prose > * + p,
+.prose > * + ul,
+.prose > * + ol {
+  margin-top: 1.25em;
+}
+.prose h2,
+.prose h3 {
+  color: var(--ink);
+  scroll-margin-top: 6rem;
+}
+.prose h2 {
+  margin-top: 2.6em;
+  font-size: clamp(1.8rem, 1.3rem + 1.6vw, 2.6rem);
+  line-height: 1.05;
+}
+.prose h3 {
+  margin-top: 2em;
+  font-size: clamp(1.3rem, 1.1rem + 0.8vw, 1.7rem);
+  line-height: 1.15;
+}
+.prose h2 + *,
+.prose h3 + * {
+  margin-top: 0.8em;
+}
+.prose strong {
+  color: var(--ink);
+  font-weight: 650;
+}
+.prose em {
+  font-family: var(--font-serif);
+  font-size: 1.12em;
+  line-height: 1;
+}
+.prose a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+  transition: background-color 0.2s;
+}
+.prose a:hover {
+  background: color-mix(in oklab, var(--accent) 20%, transparent);
+}
+.prose ul,
+.prose ol {
+  padding-left: 1.3em;
+}
+.prose li + li {
+  margin-top: 0.45em;
+}
+.prose li::marker {
+  color: var(--accent);
+}
+.prose blockquote {
+  margin-inline: 0;
+  padding: 0.2em 0 0.2em 1.2em;
+  border-left: 3px solid var(--accent);
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.3em;
+  line-height: 1.4;
+  color: var(--ink);
+}
+.prose blockquote p {
+  margin: 0;
+}
+.prose blockquote strong {
+  font-family: var(--font-display);
+  font-style: normal;
+  font-size: 0.78em;
+}
+.prose :not(pre) > code {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  padding: 0.12em 0.4em;
+  border-radius: 6px;
+  background: var(--bg-2);
+  color: var(--ink);
+}
+.prose pre {
+  padding: 1.2rem 1.4rem;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  font-size: 0.88rem;
+  line-height: 1.6;
+  overflow-x: auto;
+}
+.prose pre code {
+  font-family: var(--font-mono);
+}
+.prose img {
+  border-radius: 16px;
+  height: auto;
+}
+.prose hr {
+  border: 0;
+  height: 1px;
+  background: var(--line);
+  margin-block: 3em;
+}

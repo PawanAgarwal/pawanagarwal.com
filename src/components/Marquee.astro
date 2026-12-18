@@ -1,0 +1,86 @@
+---
+interface Props {
+  items: string[];
+  reverse?: boolean;
+  tone?: 'ink' | 'accent';
+}
+const { items, reverse = false, tone = 'ink' } = Astro.props;
+// Repeat enough times to fill wide screens, then duplicate once for the seamless loop.
+const run = [...items, ...items, ...items];
+---
+
+<div class:list={['marquee', tone, { reverse }]} aria-label={items.join(', ')} role="marquee">
+  <div class="track" aria-hidden="true">
+    {
+      [0, 1].map(() => (
+        <div class="group">
+          {run.map((item, i) => (
+            <span class="item">
+              {i % 2 === 0 ? item : <em class="serif">{item}</em>}
+              <span class="star">✺</span>
+            </span>
+          ))}
+        </div>
+      ))
+    }
+  </div>
+</div>
+
+<style>
+  .marquee {
+    position: relative;
+    overflow: hidden;
+    padding-block: 1.1rem;
+    border-block: 1px solid var(--line);
+    font-size: clamp(1.6rem, 1rem + 2.6vw, 3.2rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    white-space: nowrap;
+    user-select: none;
+  }
+  .marquee.accent {
+    background: var(--accent);
+    color: var(--accent-ink);
+    border: 0;
+    transform: rotate(-1.6deg);
+    margin-inline: -2vw;
+  }
+  .track {
+    display: flex;
+    width: max-content;
+    animation: scroll 38s linear infinite;
+  }
+  .reverse .track {
+    animation-direction: reverse;
+  }
+  .marquee:hover .track {
+    animation-play-state: paused;
+  }
+  .group {
+    display: flex;
+  }
+  .item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6em;
+    padding-right: 0.6em;
+  }
+  .item em {
+    font-weight: 400;
+  }
+  .star {
+    display: inline-block;
+    font-size: 0.6em;
+    animation: spin 6s linear infinite;
+  }
+  @keyframes scroll {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+</style>

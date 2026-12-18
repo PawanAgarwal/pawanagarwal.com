@@ -1,0 +1,307 @@
+---
+// An interactive figure for posts: drag the two handles to shape a
+// cubic-bezier easing curve and watch a ball move with it.
+// Usage in MDX:  <EasingPlayground />
+interface Props {
+  initial?: [number, number, number, number];
+  caption?: string;
+}
+const { initial = [0.16, 1, 0.3, 1], caption = 'Drag the orange handles. The ball on the right moves with your curve.' } =
+  Astro.props;
+---
+
+<figure class="easing" data-easing={JSON.stringify(initial)}>
+  <div class="stage">
+    <svg class="graph" viewBox="-20 -70 340 440" role="img" aria-label="Easing curve editor">
+      <rect x="0" y="0" width="300" height="300" class="frame"></rect>
+      <path class="grid" d="M75 0V300M150 0V300M225 0V300M0 75H300M0 150H300M0 225H300"></path>
+      <path class="diag" d="M0 300L300 0"></path>
+      <line class="arm a1"></line>
+      <line class="arm a2"></line>
+      <path class="curve"></path>
+      <circle class="handle h1" r="11" tabindex="0" aria-label="First control point"></circle>
+      <circle class="handle h2" r="11" tabindex="0" aria-label="Second control point"></circle>
+      <text x="0" y="325" class="axis">time →</text>
+      <text x="-8" y="-8" class="axis" transform="rotate(-90 -8 -8)" text-anchor="end">progress →</text>
+    </svg>
+    <div class="track" aria-hidden="true">
+      <div class="lane">
+        <div class="ghost"></div>
+        <div class="ball"></div>
+      </div>
+    </div>
+  </div>
+  <div class="controls">
+    <code class="readout">cubic-bezier(…)</code>
+    <div class="presets">
+      <button type="button" data-preset="0.25,0.1,0.25,1">ease</button>
+      <button type="button" data-preset="0.42,0,1,1">ease-in</button>
+      <button type="button" data-preset="0.16,1,0.3,1">expo-out</button>
+      <button type="button" data-preset="0.34,1.56,0.64,1">spring</button>
+      <button type="button" data-preset="0.68,-0.6,0.32,1.6">bounce</button>
+    </div>
+  </div>
+  <figcaption>{caption}</figcaption>
+</figure>
+
+<script>
+  // Evaluate a CSS-style cubic-bezier at time x by solving for t with Newton steps.
+  function bezier(x1: number, y1: number, x2: number, y2: number) {
+    const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx;
+    const cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+    const sx = (t: number) => ((ax * t + bx) * t + cx) * t;
+    const sy = (t: number) => ((ay * t + by) * t + cy) * t;
+    const dx = (t: number) => (3 * ax * t + 2 * bx) * t + cx;
+    return (x: number) => {
+      let t = x;
+      for (let i = 0; i < 8; i++) {
+        const err = sx(t) - x;
+        const d = dx(t);
+        if (Math.abs(err) < 1e-5 || Math.abs(d) < 1e-6) break;
+        t -= err / d;
+      }
+      return sy(Math.min(1, Math.max(0, t)));
+    };
+  }
+
+  function initEasing() {
+    document.querySelectorAll<HTMLElement>('[data-easing]:not([data-ready])').forEach((root) => {
+      root.dataset.ready = '1';
+      let p = JSON.parse(root.dataset.easing!) as number[];
+      const svg = root.querySelector<SVGSVGElement>('svg')!;
+      const curve = root.querySelector<SVGPathElement>('.curve')!;
+      const h1 = root.querySelector<SVGCircleElement>('.h1')!;
+      const h2 = root.querySelector<SVGCircleElement>('.h2')!;
+      const a1 = root.querySelector<SVGLineElement>('.a1')!;
+      const a2 = root.querySelector<SVGLineElement>('.a2')!;
+      const ball = root.querySelector<HTMLElement>('.ball')!;
+      const ghost = root.querySelector<HTMLElement>('.ghost')!;
+      const readout = root.querySelector<HTMLElement>('.readout')!;
+      const S = 300;
+      const X = (v: number) => v * S;
+      const Y = (v: number) => S - v * S;
+      let ease = bezier(p[0], p[1], p[2], p[3]);
+
+      const render = () => {
+        ease = bezier(p[0], p[1], p[2], p[3]);
+        curve.setAttribute('d', `M0 ${S} C ${X(p[0])} ${Y(p[1])}, ${X(p[2])} ${Y(p[3])}, ${S} 0`);
+        h1.setAttribute('cx', String(X(p[0])));
+        h1.setAttribute('cy', String(Y(p[1])));
+        h2.setAttribute('cx', String(X(p[2])));
+        h2.setAttribute('cy', String(Y(p[3])));
+        a1.setAttribute('x1', '0'); a1.setAttribute('y1', String(S));
+        a1.setAttribute('x2', String(X(p[0]))); a1.setAttribute('y2', String(Y(p[1])));
+        a2.setAttribute('x1', String(S)); a2.setAttribute('y1', '0');
+        a2.setAttribute('x2', String(X(p[2]))); a2.setAttribute('y2', String(Y(p[3])));
+        readout.textContent = `cubic-bezier(${p.map((n) => +n.toFixed(2)).join(', ')})`;
+      };
+
+      // Dragging
+      const toPoint = (e: PointerEvent) => {
+        const pt = svg.createSVGPoint();
+        pt.x = e.clientX;
+        pt.y = e.clientY;
+        const loc = pt.matrixTransform(svg.getScreenCTM()!.inverse());
+        return {
+          x: Math.min(1, Math.max(0, loc.x / S)),
+          y: Math.min(1.7, Math.max(-0.7, (S - loc.y) / S)),
+        };
+      };
+      [h1, h2].forEach((h, idx) => {
+        h.addEventListener('pointerdown', (e) => {
+          h.setPointerCapture(e.pointerId);
+          h.classList.add('drag');
+        });
+        h.addEventListener('pointermove', (e) => {
+          if (!h.hasPointerCapture(e.pointerId)) return;
+          const { x, y } = toPoint(e);
+          p[idx * 2] = x;
+          p[idx * 2 + 1] = y;
+          render();
+        });
+        h.addEventListener('pointerup', () => h.classList.remove('drag'));
+        // Keyboard: arrows nudge the focused handle.
+        h.addEventListener('keydown', (e) => {
+          const step = e.shiftKey ? 0.1 : 0.02;
+          const k = idx * 2;
+          if (e.key === 'ArrowLeft') p[k] = Math.max(0, p[k] - step);
+          else if (e.key === 'ArrowRight') p[k] = Math.min(1, p[k] + step);
+          else if (e.key === 'ArrowUp') p[k + 1] += step;
+          else if (e.key === 'ArrowDown') p[k + 1] -= step;
+          else return;
+          e.preventDefault();
+          render();
+        });
+      });
+
+      root.querySelectorAll<HTMLButtonElement>('[data-preset]').forEach((b) =>
+        b.addEventListener('click', () => {
+          p = b.dataset.preset!.split(',').map(Number);
+          render();
+        }),
+      );
+
+      // Animate the ball: 1.6s move, 0.6s pause, repeat.
+      const DUR = 1600, PAUSE = 600;
+      let raf = 0;
+      const start = performance.now();
+      const tick = (now: number) => {
+        const t = ((now - start) % (DUR + PAUSE)) / DUR;
+        const x = Math.min(1, t);
+        ball.style.setProperty('--p', String(ease(x)));
+        ghost.style.setProperty('--p', String(x));
+        raf = requestAnimationFrame(tick);
+      };
+      new IntersectionObserver(([en]) => {
+        cancelAnimationFrame(raf);
+        if (en.isIntersecting) raf = requestAnimationFrame(tick);
+      }).observe(root);
+      document.addEventListener('astro:before-swap', () => cancelAnimationFrame(raf), { once: true });
+
+      render();
+    });
+  }
+  document.addEventListener('astro:page-load', initEasing);
+</script>
+
+<style>
+  .easing {
+    margin: 2.5rem 0;
+    padding: clamp(1rem, 3vw, 2rem);
+    border-radius: var(--radius);
+    border: 1px solid var(--line);
+    background:
+      radial-gradient(circle at 1px 1px, var(--line) 1px, transparent 0) 0 0 / 18px 18px,
+      var(--card);
+  }
+  .stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 64px;
+    gap: 1.5rem;
+    align-items: stretch;
+    max-width: 520px;
+    margin-inline: auto;
+  }
+  .graph {
+    width: 100%;
+    overflow: visible;
+    touch-action: none;
+  }
+  .frame {
+    fill: var(--bg);
+    stroke: var(--ink);
+    stroke-width: 1.5;
+  }
+  .grid {
+    stroke: var(--line);
+  }
+  .diag {
+    stroke: var(--muted);
+    stroke-dasharray: 4 6;
+  }
+  .arm {
+    stroke: var(--accent);
+    stroke-width: 1.5;
+  }
+  .curve {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 4;
+    stroke-linecap: round;
+  }
+  .handle {
+    fill: var(--accent);
+    stroke: var(--bg);
+    stroke-width: 3;
+    cursor: grab;
+    transition: r 0.3s var(--ease-spring);
+  }
+  .handle:hover,
+  .handle.drag,
+  .handle:focus-visible {
+    r: 15;
+    outline: none;
+  }
+  .handle.drag {
+    cursor: grabbing;
+  }
+  .axis {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    fill: var(--muted);
+  }
+  .track {
+    position: relative;
+  }
+  /* Lines up with the 300-unit plot area inside the 440-unit-tall viewBox. */
+  .lane {
+    position: absolute;
+    inset: calc(70 / 440 * 100%) 0;
+    border-radius: 999px;
+    background: var(--bg-2);
+    border: 1px solid var(--line);
+  }
+  .ball,
+  .ghost {
+    position: absolute;
+    left: 50%;
+    width: 44px;
+    height: 44px;
+    margin-left: -22px;
+    border-radius: 50%;
+    bottom: calc(var(--p, 0) * (100% - 44px));
+  }
+  .ball {
+    background: var(--accent);
+    box-shadow: 0 8px 20px -6px var(--accent);
+  }
+  .ghost {
+    border: 2px dashed var(--muted);
+    opacity: 0.5;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 1.2rem;
+  }
+  .readout {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    padding: 0.4rem 0.7rem;
+    border-radius: 8px;
+    background: var(--ink);
+    color: var(--bg);
+  }
+  .presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .presets button {
+    font: inherit;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    padding: 0.35rem 0.7rem;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--ink);
+    cursor: pointer;
+    transition: background-color 0.2s, color 0.2s;
+  }
+  .presets button:hover {
+    background: var(--ink);
+    color: var(--bg);
+  }
+  figcaption {
+    margin-top: 1rem;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 1.1rem;
+    color: var(--muted);
+    text-align: center;
+  }
+</style>

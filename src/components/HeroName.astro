@@ -1,0 +1,130 @@
+---
+// Giant name where each letter's weight and width respond to the pointer
+// (variable font axes). Letters also drop in one by one on load.
+interface Props {
+  lines: string[];
+}
+const { lines } = Astro.props;
+let n = 0;
+---
+
+<h1 class="hero-name" aria-label={lines.join(' ')} data-hero-name>
+  {
+    lines.map((line) => (
+      <span class="line" aria-hidden="true">
+        {[...line].map((ch) => (
+          <span class="ch" style={`--n:${n++}`}>
+            {ch === ' ' ? '\u00a0' : ch}
+          </span>
+        ))}
+      </span>
+    ))
+  }
+</h1>
+
+<script>
+  function initHeroName() {
+    const root = document.querySelector<HTMLElement>('[data-hero-name]');
+    if (!root || root.dataset.ready) return;
+    root.dataset.ready = '1';
+    const chars = [...root.querySelectorAll<HTMLElement>('.ch')];
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const hover = matchMedia('(hover: hover)').matches;
+    if (calm) return;
+
+    const MIN_W = 300, MAX_W = 800, MIN_S = 75, MAX_S = 100;
+    const RANGE = 260;
+    let px = -9999, py = -9999;
+    let raf = 0;
+    let centers: { x: number; y: number }[] = [];
+    const state = chars.map(() => ({ w: MAX_W, s: MAX_S }));
+
+    const measure = () => {
+      centers = chars.map((c) => {
+        const r = c.getBoundingClientRect();
+        return { x: r.left + r.width / 2 + scrollX, y: r.top + r.height / 2 + scrollY };
+      });
+    };
+
+    function frame(time: number) {
+      let moving = false;
+      chars.forEach((c, i) => {
+        let tw = MAX_W, ts = MAX_S;
+        if (hover) {
+          const d = Math.hypot(centers[i].x - (px + scrollX), centers[i].y - (py + scrollY));
+          const k = Math.max(0, 1 - d / RANGE);
+          // Close to the pointer: light and condensed. Far away: heavy and wide.
+          tw = MAX_W - (MAX_W - MIN_W) * k;
+          ts = MAX_S - (MAX_S - MIN_S) * k;
+        } else {
+          // Touch: a gentle wave runs through the letters.
+          const k = (Math.sin(time / 600 - i * 0.45) + 1) / 2;
+          tw = MIN_W + (MAX_W - MIN_W) * k;
+          ts = MIN_S + (MAX_S - MIN_S) * k;
+        }
+        const st = state[i];
+        st.w += (tw - st.w) * 0.14;
+        st.s += (ts - st.s) * 0.14;
+        if (Math.abs(tw - st.w) > 0.5) moving = true;
+        c.style.fontVariationSettings = `'wght' ${st.w.toFixed(1)}, 'wdth' ${st.s.toFixed(1)}, 'opsz' 96`;
+      });
+      raf = moving || !hover ? requestAnimationFrame(frame) : 0;
+    }
+    const kick = () => {
+      if (!raf) raf = requestAnimationFrame(frame);
+    };
+
+    measure();
+    new ResizeObserver(measure).observe(root);
+    document.fonts?.ready.then(measure);
+    // Re-measure once the drop-in animation has settled.
+    setTimeout(measure, 150 + chars.length * 45 + 1200);
+    if (hover) {
+      addEventListener('pointermove', (e) => {
+        px = e.clientX;
+        py = e.clientY;
+        kick();
+      }, { passive: true });
+    } else {
+      kick();
+    }
+    document.addEventListener('astro:before-swap', () => cancelAnimationFrame(raf), { once: true });
+  }
+  document.addEventListener('astro:page-load', initHeroName);
+</script>
+
+<style>
+  .hero-name {
+    position: relative;
+    margin: 0;
+    font-size: clamp(3.6rem, 0.5rem + 19vw, 15rem);
+    line-height: 0.84;
+    letter-spacing: -0.045em;
+    font-weight: 800;
+    font-variation-settings: 'wght' 800, 'wdth' 100, 'opsz' 96;
+  }
+  .line {
+    display: block;
+    white-space: nowrap;
+  }
+  .line:nth-child(2) {
+    padding-left: 0.6em;
+  }
+  .ch {
+    display: inline-block;
+    animation: drop 1.1s var(--ease-out) both;
+    animation-delay: calc(var(--n) * 45ms + 150ms);
+  }
+  @keyframes drop {
+    from {
+      opacity: 0;
+      transform: translateY(0.5em) rotate(8deg);
+      filter: blur(8px);
+    }
+  }
+  @media (max-width: 640px) {
+    .line:nth-child(2) {
+      padding-left: 0.3em;
+    }
+  }
+</style>

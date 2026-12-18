@@ -1,0 +1,177 @@
+---
+import { NAV } from '../consts';
+import ThemeToggle from './ThemeToggle.astro';
+
+const path = Astro.url.pathname;
+const isActive = (href: string) => path === href || path.startsWith(href);
+---
+
+<header class="header" transition:persist>
+  <div class="bar">
+    <a href="/" class="logo" aria-label="Pawan Agarwal, home">
+      <span class="mark" aria-hidden="true">
+        <span>P</span><span>A</span>
+      </span>
+      <span class="logo-text">Pawan&nbsp;Agarwal</span>
+    </a>
+
+    <nav aria-label="Main">
+      <ul>
+        {
+          NAV.map((item) => (
+            <li>
+              <a href={item.href} class:list={['nav-link', { active: isActive(item.href) }]} data-nav={item.href}>
+                <span class="nav-text" data-text={item.label}>
+                  {item.label}
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <ThemeToggle />
+    </nav>
+  </div>
+</header>
+
+<script>
+  // The header persists across page transitions, so update the active link
+  // and the "scrolled" state on every navigation.
+  function syncHeader() {
+    const path = location.pathname;
+    document.querySelectorAll<HTMLAnchorElement>('[data-nav]').forEach((a) => {
+      a.classList.toggle('active', path.startsWith(a.dataset.nav!));
+    });
+  }
+  function onScroll() {
+    document.querySelector('.header')?.classList.toggle('scrolled', scrollY > 24);
+  }
+  document.addEventListener('astro:page-load', () => {
+    syncHeader();
+    onScroll();
+  });
+  addEventListener('scroll', onScroll, { passive: true });
+</script>
+
+<style>
+  .header {
+    position: fixed;
+    inset: 0 0 auto 0;
+    z-index: 50;
+    padding: 0.9rem var(--gutter);
+    pointer-events: none;
+  }
+  .bar {
+    pointer-events: auto;
+    max-width: var(--max);
+    margin-inline: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.45rem 0.45rem 0.45rem 0.6rem;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    transition:
+      background-color 0.4s var(--ease-out),
+      border-color 0.4s var(--ease-out),
+      box-shadow 0.4s var(--ease-out);
+  }
+  .header.scrolled .bar {
+    background: color-mix(in oklab, var(--bg) 72%, transparent);
+    backdrop-filter: blur(14px) saturate(1.4);
+    -webkit-backdrop-filter: blur(14px) saturate(1.4);
+    border-color: var(--line);
+    box-shadow: 0 10px 30px -18px rgb(0 0 0 / 0.35);
+  }
+
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .mark {
+    display: inline-grid;
+    place-items: center;
+    grid-auto-flow: column;
+    width: 2.4rem;
+    height: 2.4rem;
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--bg);
+    font-size: 0.85rem;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    transition: transform 0.6s var(--ease-spring), background-color 0.3s;
+  }
+  .mark span {
+    display: inline-block;
+    transition: transform 0.6s var(--ease-spring);
+  }
+  .logo:hover .mark {
+    transform: rotate(-12deg) scale(1.08);
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+  .logo:hover .mark span:last-child {
+    transform: translateY(-3px);
+  }
+
+  nav {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  ul {
+    display: flex;
+    gap: 0.15rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .nav-link {
+    position: relative;
+    display: inline-block;
+    padding: 0.55rem 0.9rem;
+    border-radius: 999px;
+    font-weight: 550;
+    overflow: hidden;
+    transition: background-color 0.3s;
+  }
+  /* Text roll: the label slides up and a copy slides in from below. */
+  .nav-text {
+    position: relative;
+    display: inline-block;
+    transition: transform 0.45s var(--ease-out);
+  }
+  .nav-text::after {
+    content: attr(data-text);
+    position: absolute;
+    left: 0;
+    top: 100%;
+    padding-top: 0.55rem;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-weight: 400;
+    font-size: 1.12em;
+  }
+  .nav-link:hover .nav-text {
+    transform: translateY(calc(-100% - 0.55rem));
+  }
+  .nav-link.active {
+    background: var(--ink);
+    color: var(--bg);
+  }
+
+  @media (max-width: 640px) {
+    .logo-text {
+      display: none;
+    }
+    .nav-link {
+      padding: 0.5rem 0.7rem;
+      font-size: 0.95rem;
+    }
+  }
+</style>
