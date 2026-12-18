@@ -27,9 +27,6 @@ const lead = (await getFeatured())[0];
   <section class="container block">
     <h2 class="sub" data-reveal>Everything</h2>
     <TalksList skip={lead?.data.external ? [lead.data.external] : []} />
-    <p class="more">
-      <strong>Podcast:</strong> Battery Ventures, The Real World of AI: “AI for Security, Security for AI.”
-    </p>
   </section>
 </Base>
 

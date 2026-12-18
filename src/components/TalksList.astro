@@ -23,7 +23,11 @@ const appearances = APPEARANCES.filter((a) => !a.href || !skip.includes(a.href))
             <span class="pill">{a.kind}</span>
             <span class="a-what">{a.what}</span>
             <span class="a-where mono">{a.where}</span>
-            {a.href && <span class="arrow" aria-hidden="true">↗</span>}
+            {a.href && (
+              <span class="arrow" aria-hidden="true">
+                {'via' in a && a.via ? <span class="via mono">{a.via}</span> : null}↗
+              </span>
+            )}
           </Tag>
         </li>
       );
@@ -40,7 +44,7 @@ const appearances = APPEARANCES.filter((a) => !a.href || !skip.includes(a.href))
   }
   .appear .row {
     display: grid;
-    grid-template-columns: 7rem 1fr auto 1.5rem;
+    grid-template-columns: 7rem 1fr auto 5.5rem;
     align-items: baseline;
     gap: 1.5rem;
     padding: 1.3rem 0;
@@ -63,6 +67,8 @@ const appearances = APPEARANCES.filter((a) => !a.href || !skip.includes(a.href))
     text-align: right;
   }
   .appear .arrow {
+    justify-self: end;
+    white-space: nowrap;
     color: var(--accent);
     transition: transform 0.4s var(--ease-out);
   }
@@ -90,5 +96,10 @@ const appearances = APPEARANCES.filter((a) => !a.href || !skip.includes(a.href))
     .a-where {
       text-align: left;
     }
+  }
+  .via {
+    margin-right: 0.35rem;
+    font-size: 0.68rem;
+    color: var(--muted);
   }
 </style>
