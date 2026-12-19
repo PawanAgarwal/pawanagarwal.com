@@ -1,179 +1,54 @@
 ---
-import { SITE, SOCIALS, NAV } from '../consts';
+import { SITE, SOCIALS } from '../consts';
 const year = new Date().getFullYear();
 ---
 
 <footer class="footer">
-  <div class="container">
-    <div class="cta" data-reveal>
-      <p class="eyebrow">Say hello</p>
-      <a class="big" href={SOCIALS[0]?.href ?? '/about/'} target="_blank" rel="noopener">
-        <span class="line">Let’s talk<span class="dot">.</span></span>
-      </a>
-    </div>
-
-    <div class="grid">
-      <div>
-        <p class="label mono">Elsewhere</p>
-        <ul>
-          {
-            SOCIALS.map((s) => (
-              <li>
-                <a class="link-arrow" href={s.href} target="_blank" rel="noopener">
-                  {s.label} <span aria-hidden="true">→</span>
-                </a>
-              </li>
-            ))
-          }
-        </ul>
-      </div>
-      <div>
-        <p class="label mono">Site</p>
-        <ul>
-          <li><a class="link-arrow" href="/">Home <span aria-hidden="true">→</span></a></li>
-          {
-            NAV.map((n) => (
-              <li>
-                <a class="link-arrow" href={n.href}>
-                  {n.label} <span aria-hidden="true">→</span>
-                </a>
-              </li>
-            ))
-          }
-          <li><a class="link-arrow" href="/rss.xml">RSS <span aria-hidden="true">→</span></a></li>
-        </ul>
-      </div>
-      <div>
-        <p class="label mono">Local time</p>
-        <p class="clock">
-          <span data-clock data-tz={SITE.timeZone}>--:--</span>
-          <span class="muted">in {SITE.city}</span>
-        </p>
-      </div>
-    </div>
-
-    <div class="base">
-      <span class="mono">© {year} {SITE.name}</span>
-      <span class="mono">Built with Astro · Hand-tuned, no templates</span>
-    </div>
+  <div class="container inner">
+    <p>
+      © {year} {SITE.name} · Bellevue, Washington
+    </p>
+    <p class="links">
+      {
+        SOCIALS.map((s) => (
+          <a href={s.href} target="_blank" rel="noopener">
+            {s.label}
+          </a>
+        ))
+      }
+      <a href="/rss.xml">RSS</a>
+    </p>
   </div>
 </footer>
 
-<script>
-  let timer: number | undefined;
-  function tick() {
-    document.querySelectorAll<HTMLElement>('[data-clock]').forEach((el) => {
-      el.textContent = new Intl.DateTimeFormat('en-US', {
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit',
-        hour12: false,
-        timeZone: el.dataset.tz,
-      }).format(new Date());
-    });
-  }
-  document.addEventListener('astro:page-load', () => {
-    tick();
-    clearInterval(timer);
-    timer = window.setInterval(tick, 1000);
-  });
-</script>
-
 <style>
   .footer {
-    margin-top: clamp(6rem, 14vw, 12rem);
-    padding-block: clamp(4rem, 8vw, 7rem) 2rem;
-    background: var(--ink);
-    color: var(--bg);
-    border-radius: clamp(24px, 4vw, 48px) clamp(24px, 4vw, 48px) 0 0;
+    margin-top: clamp(4rem, 8vw, 6rem);
+    border-top: 1px solid var(--line);
   }
-  .footer :global(.eyebrow) {
-    color: color-mix(in oklab, var(--bg) 60%, transparent);
-  }
-  .cta {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-  }
-  .big {
-    display: inline-block;
-    margin-top: 1.2rem;
-    font-size: clamp(2.4rem, 1rem + 4.5vw, 5rem);
-    font-weight: 750;
-    line-height: 1;
-    letter-spacing: -0.05em;
-    font-variation-settings: 'opsz' 96;
-    transition: color 0.4s;
-  }
-  .big .line {
-    display: block;
-  }
-  .big em {
-    font-weight: 400;
-    letter-spacing: -0.03em;
-  }
-  .big .dot {
-    color: var(--accent);
-    display: inline-block;
-    transition: transform 0.6s var(--ease-spring);
-  }
-  .big:hover {
-    color: var(--accent);
-  }
-  .big:hover .dot {
-    transform: translateY(-0.2em) scale(1.4);
-    color: var(--bg);
-  }
-
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 2rem;
-    margin-top: clamp(3rem, 7vw, 6rem);
-    padding-top: 2rem;
-    border-top: 1px solid color-mix(in oklab, var(--bg) 18%, transparent);
-  }
-  .label {
-    color: color-mix(in oklab, var(--bg) 55%, transparent);
-    margin: 0 0 1rem;
-  }
-  ul {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    gap: 0.5rem;
-  }
-  .clock {
-    margin: 0;
-    font-size: clamp(1.6rem, 1rem + 2vw, 2.4rem);
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-    letter-spacing: -0.03em;
-    display: grid;
-  }
-  .clock .muted {
-    font-family: var(--font-serif);
-    font-style: italic;
-    font-weight: 400;
-    font-size: 1.1rem;
-    letter-spacing: 0;
-    color: color-mix(in oklab, var(--bg) 60%, transparent);
-  }
-  .base {
+  .inner {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
-    gap: 1rem;
-    margin-top: 4rem;
-    color: color-mix(in oklab, var(--bg) 50%, transparent);
+    gap: 0.5rem 2rem;
+    padding-block: 1.6rem 2.4rem;
+    font-family: var(--font-ui);
+    font-size: 0.85rem;
+    color: var(--muted);
   }
-  @media (max-width: 720px) {
-    .grid {
-      grid-template-columns: 1fr 1fr;
-    }
-    .grid > :last-child {
-      grid-column: 1 / -1;
-    }
+  p {
+    margin: 0;
+  }
+  .links {
+    display: flex;
+    gap: 1.2rem;
+  }
+  .links a {
+    color: var(--ink-2);
+    text-decoration: none;
+  }
+  .links a:hover {
+    color: var(--accent);
+    text-decoration: underline;
   }
 </style>

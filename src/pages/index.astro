@@ -1,403 +1,286 @@
 ---
+// Home: a short introduction in plain prose, one picture of what Pawan builds,
+// then simple lists that point into each section.
 import Base from '../layouts/Base.astro';
-import AsSeenIn from '../components/AsSeenIn.astro';
-import FeaturedWriting from '../components/FeaturedWriting.astro';
 import { APPEARANCES } from '../data/appearances';
-import { getFeatured, getPosts, getWork } from '../utils';
+import { getPosts, getWork, postDate } from '../utils';
 
-// Home is a summary: who Pawan is, a few numbers, one featured piece,
-// then one short teaser per section. The detail lives in each section.
 const allWork = await getWork();
 const career = allWork.filter((p) => p.data.kind === 'career');
 const lab = allWork.filter((p) => p.data.kind === 'lab');
-const featured = await getFeatured();
-const headline = featured[0];
-const posts = await getPosts();
-const speaking = APPEARANCES.filter((a) => a.kind !== 'Article');
-
-// Same look as the six numbers on About.
-const numbers = [
-  { co: 'Career', n: '25 yrs', l: 'building software', s: 'Cisco, Microsoft, Salesforce, HackerOne' },
-  { co: 'Salesforce', n: '100B+', l: 'AI predictions a day', s: 'on the platform behind Agentforce' },
-  { co: 'Salesforce', n: '60+', l: 'engineers led', s: '4 sites across 3 countries' },
-  { co: 'HackerOne', n: '88%', l: 'accurate findings', s: 'from AI agents at launch' },
-];
-
-const sections = [
-  {
-    href: '/work/',
-    name: 'Work',
-    line: 'AI platforms and products I’ve led',
-    hi: 'HackerOne, Salesforce Agentforce, Microsoft Azure',
-    more: `${career.length} roles since 2001`,
-  },
-  {
-    href: '/blog/',
-    name: 'Writing',
-    line: 'Articles and essays on AI agents',
-    hi: 'Including “The Kubernetes moment for agents” in Forbes',
-    more: `${posts.length} pieces`,
-  },
-  {
-    href: '/talks/',
-    name: 'Speaking',
-    line: 'Conference talks, interviews and podcasts',
-    hi: 'AWS re:Invent, NVIDIA GTC and a Battery Ventures podcast',
-    more: `${speaking.length} appearances`,
-  },
-  {
-    href: '/lab/',
-    name: 'Lab',
-    line: 'Side projects, with charts and code',
-    hi: 'A 60× speed-up, a trend strategy and a team of AI agents',
-    more: `${lab.length} projects`,
-  },
-  {
-    href: '/about/',
-    name: 'About',
-    line: 'My visual resume',
-    hi: 'Career timeline, results and education',
-    more: 'Read the resume',
-  },
-  {
-    href: '/life/',
-    name: 'Life',
-    line: 'Off the clock',
-    hi: 'Robotics judging and travel',
-    more: 'Travel, robotics and fun',
-  },
-];
+const posts = (await getPosts()).slice(0, 6);
+const speaking = APPEARANCES.filter((a) => a.kind !== 'Article').slice(0, 4);
+const forbes = 'https://www.forbes.com/councils/forbestechcouncil/2026/03/30/the-kubernetes-moment-for-agents/';
 ---
 
 <Base>
-  <!-- HERO: who, in one line -->
-  <section class="container hero">
-    <div class="hero-text">
-    {
-      headline && (
-        <a
-          href={headline.data.external ?? `/blog/${headline.id}/`}
-          class="news"
-          data-reveal
-          {...(headline.data.external ? { target: '_blank', rel: 'noopener' } : {})}
-        >
-          <span class="news-tag mono">New in {headline.data.source ?? 'writing'}</span>
-          <span class="news-title">{headline.data.title}</span>
-          <span aria-hidden="true">↗</span>
-        </a>
-      )
-    }
-    <h1 data-reveal style="--i:1">Pawan Agarwal</h1>
-    <p class="tagline" data-reveal style="--i:2">Building the agents, and the platforms they run on.</p>
-    <p class="lede" data-reveal style="--i:3">
-      VP of AI at HackerOne. Before that, the AI platform behind Salesforce Einstein and Agentforce.
-    </p>
-    <div class="hero-cta" data-reveal style="--i:4">
-      <a href="/work/" class="btn">See the work</a>
-      <a href="/about/" class="link-arrow">Visual resume <span aria-hidden="true">→</span></a>
-    </div>
-    </div>
-    <figure class="stack" data-reveal style="--i:3">
-      <svg viewBox="0 0 440 330" role="img" aria-label="What I build: AI agents on top of a platform for training, inference, reasoning and model access, on top of models and cloud">
-        <text class="cap" x="20" y="24">Agents</text>
-        {[['Pentest agents', 'HackerOne'], ['Agentforce', 'Salesforce']].map(([n, w], i) => (
-          <g>
-            <rect class="box" x={20 + i * 204} y="36" width="196" height="58" rx="9" />
-            <text class="bn" x={118 + i * 204} y="62" text-anchor="middle">{n}</text>
-            <text class="bw" x={118 + i * 204} y="81" text-anchor="middle">{w}</text>
-          </g>
-        ))}
-        <line class="w" x1="220" y1="94" x2="220" y2="124" />
-        <text class="cap" x="20" y="120">Platform</text>
-        {['Training', 'Inference', 'Reasoning', 'AI gateway'].map((n, i) => (
-          <g>
-            <rect class="box" x={20 + i * 102} y="132" width="94" height="58" rx="9" />
-            <text class="bn sm" x={67 + i * 102} y="166" text-anchor="middle">{n}</text>
-          </g>
-        ))}
-        <line class="w" x1="220" y1="190" x2="220" y2="220" />
-        <text class="cap" x="20" y="216">Models</text>
-        <rect class="band" x="20" y="228" width="400" height="50" rx="9" />
-        <text class="bw" x="220" y="258" text-anchor="middle">Foundation models · open models · cloud</text>
-        <text class="foot" x="20" y="314">What I build: agents, and the platform under them.</text>
-      </svg>
-    </figure>
-  </section>
+  <div class="container home">
+    <section class="intro">
+      <div class="text">
+        <h1>Pawan Agarwal</h1>
+        <p class="tag">Building the agents, and the platforms they run on.</p>
+        <p>
+          I’m Vice President of AI at <a href="/work/hackerone-agentic-pentest/">HackerOne</a>, where I built the AI
+          team from scratch and shipped H1 Agentic Pentest: autonomous agents that test enterprise systems, with human
+          experts checking what they find.
+        </p>
+        <p>
+          Before that I spent nine years at Salesforce, most recently running the{' '}
+          <a href="/work/salesforce-agentforce-platform/">AI platform behind Einstein and Agentforce</a>: 60+
+          engineers, 100B+ predictions a day. Before Salesforce, thirteen years at Microsoft on Azure Machine Learning
+          and Windows.
+        </p>
+        <p>
+          I write about agents and AI security. The most recent piece is{' '}
+          <a href={forbes} target="_blank" rel="noopener">The Kubernetes moment for agents</a> in Forbes. More about me
+          is on the <a href="/about/">résumé page</a>.
+        </p>
+      </div>
 
-  <!-- NUMBERS, in the visual-resume style -->
-  <section class="container nums" aria-label="Career in numbers">
-    {
-      numbers.map((t, i) => (
-        <div class="tile-n" data-reveal style={`--i:${i}`}>
-          <span class="co mono">{t.co}</span>
-          <span class="n">{t.n}</span>
-          <span class="l">{t.l}</span>
-          <span class="s">{t.s}</span>
-        </div>
-      ))
-    }
-  </section>
+      <figure class="stack">
+        <svg viewBox="-1 -1 442 266" role="img" aria-label="What I build: AI agents on top of a platform for training, inference, reasoning and model access, on top of models and cloud">
+          <text class="cap" x="0" y="14">Agents</text>
+          {[['Pentest agents', 'HackerOne'], ['Agentforce', 'Salesforce']].map(([n, w], i) => (
+            <g>
+              <rect class="box" x={i * 224} y="24" width="216" height="58" />
+              <text class="bn" x={108 + i * 224} y="50" text-anchor="middle">{n}</text>
+              <text class="bw" x={108 + i * 224} y="70" text-anchor="middle">{w}</text>
+            </g>
+          ))}
+          <text class="cap" x="0" y="112">Platform</text>
+          {['Training', 'Inference', 'Reasoning', 'AI gateway'].map((n, i) => (
+            <g>
+              <rect class="box" x={i * 111} y="122" width="104" height="52" />
+              <text class="bn sm" x={52 + i * 111} y="153" text-anchor="middle">{n}</text>
+            </g>
+          ))}
+          <text class="cap" x="0" y="204">Models</text>
+          <rect class="box soft" x="0" y="214" width="437" height="46" />
+          <text class="bw" x="218" y="242" text-anchor="middle">Foundation models · open models · cloud</text>
+        </svg>
+        <figcaption>What I work on: the agents, and the platform underneath them.</figcaption>
+      </figure>
+    </section>
 
-  <AsSeenIn />
+    <section class="lists">
+      <div class="col">
+        <h2>Work</h2>
+        <ul class="rows">
+          {
+            career.map((p) => (
+              <li>
+                <span class="when">{p.data.year}</span>
+                <span class="what">
+                  <a href={`/work/${p.id}/`} class="t">{p.data.title}</a>
+                  <span class="org">{p.data.company}</span>
+                </span>
+              </li>
+            ))
+          }
+        </ul>
+        <p class="more"><a href="/work/">All work</a> · <a href="/about/">Résumé</a></p>
 
-  <!-- ONE FEATURED PIECE -->
-  <section class="container block">
-    <p class="eyebrow" data-reveal>Featured</p>
-    <div class="feat" data-reveal style="--i:1">
-      <FeaturedWriting variant="lead" />
-    </div>
-  </section>
+        <h2>Speaking</h2>
+        <ul class="rows">
+          {
+            speaking.map((a) => (
+              <li>
+                <span class="when">{a.where.split(' · ')[1] ?? ''}</span>
+                <span class="what">
+                  {a.href ? (
+                    <a href={a.href} class="t" target="_blank" rel="noopener">
+                      {a.what}
+                    </a>
+                  ) : (
+                    <span class="t">{a.what}</span>
+                  )}
+                  <span class="org">{a.where.split(' · ')[0]}</span>
+                </span>
+              </li>
+            ))
+          }
+        </ul>
+        <p class="more"><a href="/talks/">All talks and interviews</a></p>
+      </div>
 
-  <!-- ONE TEASER PER SECTION -->
-  <section class="container block" aria-label="Sections of this site">
-    <p class="eyebrow" data-reveal>Explore</p>
-    <div class="tiles">
-      {
-        sections.map((s, i) => (
-          <a href={s.href} class="tile" data-reveal style={`--i:${i % 3}`}>
-            <span class="t-name mono">{s.name}</span>
-            <span class="t-line">{s.line}</span>
-            <span class="t-hi">{s.hi}</span>
-            <span class="t-more">
-              {s.more} <span aria-hidden="true">→</span>
-            </span>
-          </a>
-        ))
-      }
-    </div>
-  </section>
+      <div class="col">
+        <h2>Writing</h2>
+        <ul class="rows">
+          {
+            posts.map((p) => (
+              <li>
+                <span class="when">{postDate(p.data)}</span>
+                <span class="what">
+                  <a
+                    href={p.data.external ?? `/blog/${p.id}/`}
+                    class="t"
+                    {...(p.data.external ? { target: '_blank', rel: 'noopener' } : {})}
+                  >
+                    {p.data.title}
+                  </a>
+                  <span class="org">{p.data.external ? p.data.source : p.data.originally ? `First on ${p.data.originally}` : 'Essay'}</span>
+                </span>
+              </li>
+            ))
+          }
+        </ul>
+        <p class="more"><a href="/blog/">All writing</a></p>
+
+        <h2>Lab</h2>
+        <ul class="rows">
+          {
+            lab.map((p) => (
+              <li>
+                <span class="when">Side project</span>
+                <span class="what">
+                  <a href={`/lab/${p.id}/`} class="t">{p.data.title}</a>
+                </span>
+              </li>
+            ))
+          }
+        </ul>
+        <p class="more"><a href="/lab/">The lab</a> · <a href="/life/">Off the clock</a></p>
+      </div>
+    </section>
+  </div>
 </Base>
 
 <style>
-  .hero {
+  .home {
+    padding-top: clamp(2.5rem, 6vw, 4.5rem);
+  }
+  .intro {
     display: grid;
-    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-    gap: clamp(2rem, 4vw, 4rem);
-    align-items: end;
-    padding-top: clamp(8rem, 16vw, 11rem);
-    padding-bottom: clamp(2.5rem, 5vw, 4rem);
+    grid-template-columns: minmax(0, 34rem) minmax(0, 1fr);
+    gap: clamp(2rem, 6vw, 5rem);
+    align-items: start;
+  }
+  h1 {
+    font-size: clamp(2.2rem, 1.6rem + 2vw, 3.1rem);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .tag {
+    margin: 0.4rem 0 1.6rem;
+    font-size: 1.25rem;
+    font-style: italic;
+    color: var(--ink-2);
+  }
+  .text p:not(.tag) {
+    margin: 0 0 1rem;
+    color: var(--ink);
   }
   .stack {
-    margin: 0;
-    padding: 1.2rem 1.2rem 0.6rem;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: var(--bg-2);
+    margin: 0.6rem 0 0;
   }
   .stack svg {
     display: block;
     width: 100%;
     height: auto;
   }
+  .stack figcaption {
+    margin-top: 0.7rem;
+    font-family: var(--font-ui);
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
   .stack .cap {
-    font: 600 11px var(--font-mono, monospace);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font: 600 11px var(--font-ui);
+    letter-spacing: 0.04em;
     fill: var(--muted);
   }
   .stack .box {
-    fill: var(--card);
-    stroke: color-mix(in srgb, var(--ink) 30%, transparent);
-    stroke-width: 1.25;
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 1;
   }
-  .stack .band {
-    fill: var(--card);
+  .stack .box.soft {
     stroke: var(--line);
+    fill: var(--bg-2);
   }
   .stack .bn {
-    font-size: 15px;
-    font-weight: 650;
+    font: 600 15px var(--font-display);
     fill: var(--ink);
   }
   .stack .bn.sm {
-    font-size: 13.5px;
+    font-size: 14px;
   }
   .stack .bw {
-    font-size: 13px;
+    font: 13px var(--font-display);
     fill: var(--ink-2);
   }
-  .stack .w {
-    stroke: color-mix(in srgb, var(--ink) 40%, transparent);
-    stroke-width: 1.5;
+
+  .lists {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 clamp(2rem, 6vw, 5rem);
+    margin-top: clamp(3rem, 7vw, 5rem);
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
   }
-  .stack .foot {
-    font-size: 12.5px;
-    fill: var(--muted);
+  h2 {
+    margin: 1.6rem 0 0.8rem;
+    font-size: 1.35rem;
+    font-weight: 600;
   }
-  .news {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.75rem;
-    max-width: 100%;
-    margin-bottom: 2.2rem;
-    padding: 0.3rem 1rem 0.3rem 0.3rem;
-    border: 1px solid var(--line);
-    border-radius: 99px;
-    background: var(--card);
+  .col > h2:first-child {
+    margin-top: 0;
+  }
+  .rows {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .rows li {
+    display: grid;
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+    gap: 1rem;
+    padding: 0.55rem 0;
+    border-top: 1px solid var(--line);
+  }
+  .when {
+    padding-top: 0.2rem;
+    font-family: var(--font-ui);
+    font-size: 0.8rem;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .what {
+    display: grid;
+    gap: 0.1rem;
+  }
+  .t {
     color: var(--ink);
-    font-size: 0.92rem;
-    transition: border-color 0.25s ease;
+    line-height: 1.35;
   }
-  .news:hover {
-    border-color: var(--accent);
-  }
-  .news-tag {
-    flex: none;
-    padding: 0.3rem 0.65rem;
-    border-radius: 99px;
-    background: var(--accent);
-    color: var(--accent-ink);
-    font-size: 0.68rem;
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-  }
-  .news-title {
-    overflow: hidden;
-    font-weight: 600;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  h1 {
-    font-size: clamp(3rem, 1.2rem + 6.5vw, 6.4rem);
-    line-height: 0.95;
-    letter-spacing: -0.045em;
-  }
-  .tagline {
-    max-width: 26ch;
-    margin: 1.1rem 0 0;
-    font-size: clamp(1.4rem, 1rem + 1.6vw, 2.2rem);
-    font-weight: 650;
-    letter-spacing: -0.025em;
-    line-height: 1.15;
+  a.t:hover {
     color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
   }
-  .lede {
-    max-width: 58ch;
-    margin: 1.4rem 0 0;
-    font-size: clamp(1.05rem, 1rem + 0.35vw, 1.25rem);
-    line-height: 1.55;
-    color: var(--ink-2);
-  }
-  .hero-cta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 1.5rem;
-    margin-top: 2rem;
-  }
-
-  .nums {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 0.9rem;
-  }
-  .tile-n {
-    position: relative;
-    display: grid;
-    align-content: start;
-    gap: 0.2rem;
-    padding: 1.2rem 1.2rem 1.2rem 1.6rem;
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    background: var(--card);
-  }
-  .tile-n::before {
-    content: '';
-    position: absolute;
-    left: 0.7rem;
-    top: 1.1rem;
-    bottom: 1.1rem;
-    width: 3px;
-    border-radius: 2px;
-    background: var(--accent);
-  }
-  .tile-n .co {
-    font-size: 0.72rem;
+  .org {
+    font-family: var(--font-ui);
+    font-size: 0.8rem;
     color: var(--muted);
   }
-  .tile-n .n {
-    margin-top: 0.3rem;
-    font-size: clamp(1.9rem, 1.3rem + 1.6vw, 2.5rem);
-    font-weight: 700;
-    letter-spacing: -0.03em;
-    line-height: 1.05;
-  }
-  .tile-n .l {
-    font-weight: 600;
-  }
-  .tile-n .s {
-    font-size: 0.88rem;
-    color: var(--muted);
-  }
-
-  .block {
-    padding-top: clamp(4rem, 8vw, 6rem);
-  }
-  .feat,
-  .tiles {
-    margin-top: 1.2rem;
-  }
-  .tiles {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: clamp(0.9rem, 1.6vw, 1.2rem);
-  }
-  .tile {
-    display: grid;
-    grid-template-rows: auto auto 1fr auto;
-    min-height: 11rem;
-    gap: 0.7rem;
-    padding: 1.4rem 1.5rem 1.3rem;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: var(--card);
-    color: var(--ink);
-    transition: border-color 0.25s ease;
-  }
-  .tile:hover {
-    border-color: color-mix(in srgb, var(--ink) 35%, transparent);
-  }
-  .t-name {
-    font-size: 0.75rem;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--muted);
-  }
-  .t-line {
-    font-size: 1.25rem;
-    font-weight: 650;
-    letter-spacing: -0.015em;
-    line-height: 1.25;
-  }
-  .t-hi {
-    font-size: 0.93rem;
-    line-height: 1.45;
-    color: var(--muted);
-  }
-  .t-more {
-    margin-top: 0.4rem;
-    font-size: 0.9rem;
-    font-weight: 600;
-    color: var(--accent);
-  }
-
-  @media (max-width: 960px) {
-    .tiles {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
+  .more {
+    margin: 0.6rem 0 0;
+    font-family: var(--font-ui);
+    font-size: 0.85rem;
   }
   @media (max-width: 860px) {
-    .hero {
-      grid-template-columns: 1fr;
+    .intro,
+    .lists {
+      grid-template-columns: minmax(0, 1fr);
     }
-    .nums {
-      grid-template-columns: 1fr 1fr;
+    .col + .col h2:first-child {
+      margin-top: 1.6rem;
     }
   }
-  @media (max-width: 600px) {
-    .tiles {
-      grid-template-columns: 1fr;
+  @media (max-width: 480px) {
+    .rows li {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.1rem;
     }
   }
 </style>

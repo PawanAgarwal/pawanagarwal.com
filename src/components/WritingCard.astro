@@ -31,12 +31,12 @@ const kind = external ? `Published in ${source}` : originally ? `Essay · first 
   <span class="txt">
     <span class="kind mono">
       <time class="when" datetime={pubDate.toISOString().slice(0, 10)}>{postDate(post.data)}</time>
-      <span class:list={['dot', { ext: external }]} aria-hidden="true"></span>
+      <span class="sep">·</span>
       {kind}
     </span>
     <span class="title">{title}</span>
     {!compact && <span class="desc">{wide && pull ? `“${pull}”` : description}</span>}
-    <span class="go">{external ? `Read on ${source} ↗` : 'Read the essay →'}</span>
+    
   </span>
 </a>
 
@@ -45,25 +45,25 @@ const kind = external ? `Published in ${source}` : originally ? `Essay · first 
     display: grid;
     align-content: start;
     gap: 1rem;
-    padding: 0.7rem 0.7rem 1.3rem;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: var(--card);
+    padding: 0;
     color: inherit;
     transition: border-color 0.25s ease, opacity 0.5s ease-out, transform 0.5s ease-out;
   }
-  .wc:hover {
-    border-color: color-mix(in srgb, var(--ink) 35%, transparent);
+  .wc:hover .title {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+    text-decoration-thickness: 1px;
   }
   .pic {
     display: block;
     overflow: hidden;
-    border-radius: calc(var(--radius) - 6px);
+    border: 1px solid var(--line);
   }
   .txt {
     display: grid;
     gap: 0.5rem;
-    padding-inline: 0.6rem;
+    padding-inline: 0;
   }
   .kind {
     display: inline-flex;
@@ -87,9 +87,9 @@ const kind = external ? `Published in ${source}` : originally ? `Essay · first 
   }
   .title {
     font-size: clamp(1.25rem, 1rem + 0.7vw, 1.6rem);
-    font-weight: 700;
-    line-height: 1.12;
-    letter-spacing: -0.02em;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
   }
   .desc {
     color: var(--ink-2);

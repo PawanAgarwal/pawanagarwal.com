@@ -14,14 +14,13 @@ const work = all.filter((p) => p.data.kind === 'career');
       Work
     </h1>
     <p class="intro" data-reveal style="--i:2">
-      The products and platforms I’ve led, from Windows to Agentforce to security agents. Talks about them are in
+      The products and platforms I’ve led, from Windows to Agentforce to security agents. Talks about them are in{' '}
       <a href="/talks/">Speaking</a>, and side projects live in the <a href="/lab/">Lab</a>.
     </p>
   </section>
 
 
   <section class="container grid-wrap">
-    <h2 class="sub" data-reveal>At work</h2>
     <div class="grid">
       {work.map((p, i) => <WorkCard project={p} index={i} size={i === 0 ? 'large' : 'small'} />)}
     </div>
@@ -44,14 +43,14 @@ const work = all.filter((p) => p.data.kind === 'career');
   }
 
   .page {
-    padding-top: clamp(8rem, 16vw, 12rem);
+    padding-top: clamp(2.5rem, 6vw, 4.5rem);
     padding-bottom: clamp(3rem, 6vw, 5rem);
   }
   .title {
     margin-top: 1.2rem;
-    font-size: clamp(2.8rem, 1rem + 6vw, 6.5rem);
+    font-size: clamp(2.2rem, 1.6rem + 2vw, 3.1rem);
     line-height: 0.95;
-    letter-spacing: -0.05em;
+    letter-spacing: -0.015em;
   }
   .amp {
     display: inline-block;
